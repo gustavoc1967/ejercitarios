@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulador de Base de Datos IA-2027</title>
+<style>
+  :root{--navy:#0B2E4F;--blue:#1F5C8C;--teal:#0E7C6B;--amber:#E8A33D;--sky:#3E8ED0;--coral:#E86A5C;--green:#3E8E5A;--plum:#7A4E9C;--red:#C0493B;
+    --bg:#EEF3F8;--card:#FFFFFF;--ink:#1B2733;--muted:#5B6B7A;--line:#D4E0EC;--soft:#F3F8FC;--shadow:0 6px 22px rgba(20,45,70,.10);--accent:var(--teal);}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--navy:#0b1a2a;--bg:#0E1821;--card:#152530;--ink:#E7EEF4;--muted:#9BB0C2;--line:#263a49;--soft:#182a37;--shadow:0 6px 22px rgba(0,0,0,.45);}}
+  :root[data-theme="dark"]{--navy:#0b1a2a;--bg:#0E1821;--card:#152530;--ink:#E7EEF4;--muted:#9BB0C2;--line:#263a49;--soft:#182a37;--shadow:0 6px 22px rgba(0,0,0,.45);}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;-webkit-text-size-adjust:100%;}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 16px 56px;}
+  .top{display:flex;align-items:center;gap:14px;padding:18px 0 10px;}
+  .badge{width:52px;height:52px;border-radius:14px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:1px;font-size:18px;flex:0 0 auto;box-shadow:var(--shadow)}
+  .top h1{font-size:1.22rem;margin:0;line-height:1.2} .top p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+  .theme{margin-left:auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 11px;cursor:pointer;font-size:.95rem}
+  .lead{color:var(--muted);font-size:.95rem;margin:6px 2px 14px}
+  .field{margin:0 2px 18px} .field label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:5px;letter-spacing:.3px}
+  .field input{width:100%;max-width:420px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 13px;font-size:1rem;font-family:inherit}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .ucard{appearance:none;text-align:left;cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:14px;padding:16px 16px 14px;box-shadow:var(--shadow);transition:transform .12s;color:inherit;font:inherit}
+  .ucard:hover{transform:translateY(-2px)} .ucard .k{font-size:.74rem;font-weight:800;letter-spacing:1.5px;color:var(--accent)}
+  .ucard .t{font-weight:700;font-size:1.02rem;margin:4px 0 8px} .ucard .n{font-size:.82rem;color:var(--muted)}
+  .allcard{grid-column:1/-1;border-left-color:var(--navy)}
+  .hint{margin:18px 2px 0;font-size:.82rem;color:var(--muted)}
+  .bar{display:flex;align-items:center;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
+  .back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:.9rem}
+  .utag{font-weight:800;color:var(--accent);font-size:.8rem;letter-spacing:1px} .count{margin-left:auto;color:var(--muted);font-size:.88rem}
+  .track{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)} .fill{height:100%;width:0;background:var(--accent);transition:width .25s}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;margin:16px 0}
+  .qnum{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:1px;color:#fff;background:var(--accent);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+  .q{font-size:1.16rem;font-weight:650;margin:0 0 12px}
+  .alabel{font-size:.74rem;font-weight:800;letter-spacing:.6px;color:var(--muted);margin:4px 0 6px;display:block}
+  textarea.ans{width:100%;min-height:110px;resize:vertical;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;padding:12px 13px;font-size:1rem;font-family:inherit;line-height:1.5}
+  textarea.ans:focus{outline:none;border-color:var(--accent);background:var(--card)}
+  .btn{border:none;border-radius:11px;padding:11px 16px;cursor:pointer;font-size:.98rem;font-weight:600;font-family:inherit}
+  .btn.primary{background:var(--accent);color:#fff} .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:disabled{opacity:.4;cursor:default} .btn.link{background:transparent;color:var(--accent);border:1px solid var(--line)}
+  a.btn{display:inline-block;text-decoration:none;text-align:center}
+  .answer{margin-top:14px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 12px 12px 0;padding:14px 16px;font-size:1.02rem}
+  .answer .lbl{display:block;font-size:.72rem;font-weight:800;letter-spacing:1px;color:var(--accent);margin-bottom:5px}
+  .answer b{color:var(--accent)} .answer .ref{display:block;margin-top:10px;font-size:.8rem;color:var(--muted);font-style:italic}
+  .hidden{display:none} .nav{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap} .spacer{margin-left:auto}
+  .mix{background:transparent;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:.86rem}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .note{font-size:.84rem;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-top:12px}
+  .kbd{font-size:.78rem;color:var(--muted);margin-top:18px;text-align:center}
+  .kbd b{color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-weight:600}
+  footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.78rem}
+
+  .wrap{max-width:1120px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;scrollbar-width:thin}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;font-size:.92rem;font-weight:600;font-family:inherit}
+  .tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin:10px 0}
+  .panel h2{font-size:1.08rem;margin:0 0 10px} .panel h3{font-size:.98rem;margin:16px 0 8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn.sm{padding:7px 11px;font-size:.86rem;border-radius:9px} .btn.danger{background:var(--red);color:#fff}
+  .btn.warn{background:var(--amber);color:#1b1b1b}
+  .list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+  .item{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px;background:var(--soft)}
+  .item .nm{font-weight:700} .item .ds{font-size:.82rem;color:var(--muted);margin:2px 0 8px}
+  .pill{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.6px;border-radius:99px;padding:2px 8px;background:var(--accent);color:#fff;margin-left:6px;vertical-align:middle}
+  .pill.a{background:var(--amber);color:#1b1b1b} .pill.p{background:var(--plum)} .pill.r{background:var(--red)} .pill.s{background:var(--sky)}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+  table.ds{border-collapse:collapse;width:100%;font-size:.88rem}
+  table.ds th{background:var(--soft);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:.8rem}
+  table.ds td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.ds tr.new td{background:var(--soft)}
+  table.ds input[type=text],table.ds input[type=date],table.ds select,.qbe input[type=text],.qbe select,.frm input,.frm select,.pf input,.pf select{
+    width:100%;min-width:90px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:6px 7px;font-size:.88rem;font-family:inherit}
+  table.ds input[readonly]{background:transparent;border-color:transparent;color:var(--muted)}
+  table.ds td.num{text-align:right;white-space:nowrap}
+  .qbe{border-collapse:collapse;font-size:.86rem}
+  .qbe th{background:var(--soft);text-align:right;padding:6px 8px;border:1px solid var(--line);white-space:nowrap;font-size:.78rem;color:var(--muted)}
+  .qbe td{border:1px solid var(--line);padding:4px;min-width:170px;vertical-align:top}
+  .qbe td.add{min-width:60px;text-align:center}
+  .pf{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:8px 0}
+  .pf label,.frm label{display:block;font-size:.76rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .chk{display:flex;align-items:center;gap:6px;font-size:.88rem;margin:4px 0}
+  .frm{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:10px 0}
+  .recnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .muted{color:var(--muted);font-size:.86rem}
+  .sql{font-family:ui-monospace,Consolas,monospace;font-size:.84rem;white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:.9rem;z-index:20;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1} .toast.bad{background:var(--red)}
+  .diag{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+  .diag svg text{font-family:inherit;font-size:12px;fill:var(--ink)} .diag .bx{fill:var(--card);stroke:var(--line)} .diag .hd{fill:var(--accent)}
+  .diag .hdt{fill:#fff;font-weight:700} .diag .ln{stroke:var(--accent);stroke-width:2;fill:none} .diag .lbl{fill:var(--accent);font-weight:800}
+  .report{background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:12px;font-family:Arial,Helvetica,sans-serif}
+  .report h2{margin:0;font-size:1.25rem;color:#0B2E4F} .report .sub{color:#555;font-size:.85rem;margin:2px 0 14px}
+  .report h4{margin:16px 0 6px;font-size:.95rem;color:#0B2E4F;border-bottom:2px solid #0B2E4F;padding-bottom:3px}
+  .report table{border-collapse:collapse;width:100%;font-size:.85rem} .report th{text-align:left;border-bottom:1px solid #999;padding:4px 6px;background:#f1f4f8}
+  .report td{padding:3px 6px;border-bottom:1px solid #e3e3e3} .report td.num,.report th.num{text-align:right}
+  .report tr.st td{font-weight:700;border-top:1px solid #999;background:#f7f7f7} .report .tg{margin-top:16px;font-weight:800;font-size:.95rem;border-top:3px double #0B2E4F;padding-top:6px}
+  .help td,.help th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.88rem} .help code{background:var(--soft);padding:1px 5px;border-radius:5px}
+  @media print{
+    body{background:#fff} body *{visibility:hidden}
+    #printArea,#printArea *{visibility:visible}
+    #printArea{position:absolute;left:0;top:0;width:100%;border:none;margin:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="badge">UPE</div>
+    <div><h1>Simulador de Base de Datos IA-2027</h1><p>Informática Aplicada — Unidad VII (Access) — UPE, Sede Hernandarias · <span id="dbName"></span></p></div>
+    <button class="theme" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer>Simulador de Base de Datos IA-2027 · v1.0 · Lic. Gustavo Castillo · Funciona sin conexión una vez abierto. Los datos quedan solo en este dispositivo: usá <b>Archivo → Exportar</b> para entregar o respaldar tu base.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const APP="Simulador BD IA-2027", VERSION="v1.0", KEY="ia2027_simulador_bd";
+const TIPOS=["Texto corto","Texto largo","Número","Moneda","Fecha/Hora","Sí/No","Autonumeración"];
+const NUMT=["Número","Moneda","Autonumeración"];
+const TIPOQ={seleccion:"Selección",actualizacion:"Actualización",eliminacion:"Eliminación",datosanexados:"Datos anexados",refcruzadas:"Referencias cruzadas"};
+const FUNCS=["Suma","Cuenta","Promedio","Máx","Mín"];
+const $=s=>document.querySelector(s);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function uerr(m){const e=new Error(m);e.user=true;return e;}
+let toastT=null;
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.className="toast on"+(bad?" bad":"");clearTimeout(toastT);toastT=setTimeout(()=>{t.className="toast"+(bad?" bad":"");},bad?4200:1800);}
+function emptyDb(){return {app:APP,nombre:"MiBase",tablas:[],relaciones:[],consultas:[],formularios:[],informes:[]};}
+function normDb(d){const b=emptyDb();Object.assign(b,d||{});["tablas","relaciones","consultas","formularios","informes"].forEach(k=>{if(!Array.isArray(b[k]))b[k]=[];});
+  b.tablas.forEach(t=>{if(!Array.isArray(t.campos))t.campos=[];if(!Array.isArray(t.filas))t.filas=[];});return b;}
+function load(){try{const s=localStorage.getItem(KEY);return s?normDb(JSON.parse(s)):null;}catch(e){return null;}}
+let db=load()||emptyDb();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("No se pudo guardar en este dispositivo. Exportá la base para no perder los cambios.",true);}}
+function T(n){n=String(n||"").toLowerCase();return db.tablas.find(t=>t.nombre.toLowerCase()===n);}
+function F(t,n){n=String(n||"").toLowerCase();return t&&t.campos.find(f=>f.nombre.toLowerCase()===n);}
+function Q(n){n=String(n||"").toLowerCase();return db.consultas.find(q=>q.nombre.toLowerCase()===n);}
+function pkFields(t){return t.campos.filter(f=>f.clave);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function withSnapshot(fn){const s=JSON.stringify(db);try{const r=fn();save();return r;}catch(e){db=normDb(JSON.parse(s));throw e;}}
+function validName(n,what){n=String(n||"").trim();if(!n)throw uerr("Escribí un nombre para "+what+".");if(/[\[\].!`"]/.test(n))throw uerr("El nombre «"+n+"» no puede llevar corchetes, puntos, comillas ni «!».");return n;}
+
+/* ---------- valores ---------- */
+function pad(n){return String(n).padStart(2,"0");}
+function isIso(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v);}
+function parseNum(raw){let s=String(raw).trim().replace(/^Gs\.?\s*/i,"").replace(/\s/g,"");if(s==="")return NaN;
+  if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  const n=Number(s);return isFinite(n)?n:NaN;}
+function parseDate(raw){raw=String(raw).trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw),y,mo,d;
+  if(m){y=+m[1];mo=+m[2];d=+m[3];}else{m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(raw);if(!m)return null;d=+m[1];mo=+m[2];y=+m[3];}
+  const dt=new Date(Date.UTC(y,mo-1,d));if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null;return y+"-"+pad(mo)+"-"+pad(d);}
+function toBool(v){if(typeof v==="boolean")return v;if(typeof v==="number")return v!==0;return /^(s[ií]|verdadero|true|-1|1|x)$/i.test(String(v==null?"":v).trim());}
+function parseVal(f,raw){const t=f.tipo;
+  if(t==="Sí/No")return toBool(raw);
+  if(raw==null||String(raw).trim()==="")return null;
+  if(NUMT.includes(t)){const n=typeof raw==="number"?raw:parseNum(raw);if(isNaN(n))throw uerr("«"+raw+"» no es un número válido para el campo "+f.nombre+".");
+    if(t==="Autonumeración"&&!Number.isInteger(n))throw uerr("El campo "+f.nombre+" (Autonumeración) solo admite enteros.");return n;}
+  if(t==="Fecha/Hora"){const d=parseDate(raw);if(!d)throw uerr("«"+raw+"» no es una fecha válida para el campo "+f.nombre+". Usá dd/mm/aaaa.");return d;}
+  const s=String(raw);if(t==="Texto corto"&&s.length>255)throw uerr("El campo "+f.nombre+" (Texto corto) admite hasta 255 caracteres.");return s;}
+function fmt(v,t){if(v==null||v==="")return "";if(t==="Sí/No"||typeof v==="boolean")return toBool(v)?"Sí":"No";
+  if(t==="Moneda")return "Gs. "+Number(v).toLocaleString("es-PY",{maximumFractionDigits:0});
+  if(typeof v==="number")return v.toLocaleString("es-PY",{maximumFractionDigits:2});
+  if(isIso(v)){const p=v.split("-");return p[2]+"/"+p[1]+"/"+p[0];}return String(v);}
+function eqKey(a,b){if(a==null||b==null||a==="")return false;if(typeof a==="number"||typeof b==="number"){const x=typeof a==="number"?a:parseNum(a),y=typeof b==="number"?b:parseNum(b);return !isNaN(x)&&x===y;}
+  return String(a).toLowerCase()===String(b).toLowerCase();}
+function cmpVals(a,b){if(a==null||a==="")return (b==null||b==="")?0:null;if(b==null||b==="")return null;
+  if(typeof a==="boolean"||typeof b==="boolean"){a=toBool(a);b=toBool(b);return a===b?0:(a?1:-1);}
+  const na=typeof a==="number"?a:(typeof b==="number"?parseNum(a):NaN),nb=typeof b==="number"?b:(typeof a==="number"?parseNum(b):NaN);
+  if(!isNaN(na)&&!isNaN(nb))return na<nb?-1:na>nb?1:0;
+  if(isIso(a)&&isIso(b))return a<b?-1:a>b?1:0;
+  return String(a).localeCompare(String(b),"es",{sensitivity:"base"});}
+function sortCmp(a,b){if(a==null||a==="")return (b==null||b==="")?0:1;if(b==null||b==="")return -1;const c=cmpVals(a,b);return c==null?0:c;}
+
+/* ---------- expresiones y criterios ---------- */
+const KW=s=>String(s).toLowerCase();
+function tokenize(s){const t=[];let i=0;s=String(s);
+  while(i<s.length){const c=s[i],rest=s.slice(i);let m;
+    if(/\s/.test(c)){i++;continue;}
+    if(c==="["){let j=s.indexOf("]",i);if(j<0)throw uerr("Falta cerrar un corchete ] en: "+s);let name=s.slice(i+1,j).trim();i=j+1;
+      if(s[i]==="."&&s[i+1]==="["){const k=s.indexOf("]",i+2);if(k<0)throw uerr("Falta cerrar un corchete ] en: "+s);name+="."+s.slice(i+2,k).trim();i=k+1;}
+      t.push({k:"fld",v:name});continue;}
+    if(c==='"'||c==="'"){const j=s.indexOf(c,i+1);if(j<0)throw uerr("Faltan las comillas de cierre en: "+s);t.push({k:"str",v:s.slice(i+1,j)});i=j+1;continue;}
+    if(c==="#"){const j=s.indexOf("#",i+1);if(j<0)throw uerr("Falta el # de cierre de la fecha en: "+s);const d=parseDate(s.slice(i+1,j));if(!d)throw uerr("Fecha no válida: "+s.slice(i+1,j));t.push({k:"date",v:d});i=j+1;continue;}
+    if((m=/^\d{1,2}\/\d{1,2}\/\d{4}/.exec(rest))){const d=parseDate(m[0]);if(!d)throw uerr("Fecha no válida: "+m[0]);t.push({k:"date",v:d});i+=m[0].length;continue;}
+    if((m=/^(\d{1,3}(\.\d{3})+(,\d+)?|\d+([.,]\d+)?)/.exec(rest))){t.push({k:"num",v:parseNum(m[0])});i+=m[0].length;continue;}
+    if((m=/^(<>|<=|>=|=|<|>|\+|-|\*|\/|&|\(|\)|;|,)/.exec(rest))){t.push({k:"op",v:m[0]});i+=m[0].length;continue;}
+    if((m=/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ_*?][\wÁÉÍÓÚÜÑáéíóúüñ*?\-]*/.exec(rest))){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+    throw uerr("Carácter no reconocido «"+c+"» en: "+s);}
+  return t;}
+function Parser(src){this.src=src;this.t=tokenize(src);this.i=0;}
+Parser.prototype={
+  peek(){return this.t[this.i];}, next(){return this.t[this.i++];}, end(){return this.i>=this.t.length;},
+  isKw(...w){const p=this.peek();return p&&p.k==="id"&&w.includes(KW(p.v));},
+  isOp(...o){const p=this.peek();return p&&p.k==="op"&&o.includes(p.v);},
+  fail(m){throw uerr((m||"Expresión no válida")+": "+this.src);},
+  done(){if(!this.end())this.fail("Sobra texto cerca de «"+this.peek().v+"»");},
+  expr(){let a=this.term();while(this.isOp("+","-","&")){const op=this.next().v;a={n:"bin",op,a,b:this.term()};}return a;},
+  term(){let a=this.factor();while(this.isOp("*","/")){const op=this.next().v;a={n:"bin",op,a,b:this.factor()};}return a;},
+  factor(){const p=this.next();if(!p)this.fail("La expresión está incompleta");
+    if(p.k==="num"||p.k==="str"||p.k==="date")return {n:"lit",v:p.v};
+    if(p.k==="fld")return {n:"fld",v:p.v};
+    if(p.k==="op"&&p.v==="("){const e=this.expr();if(!this.isOp(")"))this.fail("Falta cerrar un paréntesis");this.next();return e;}
+    if(p.k==="op"&&p.v==="-")return {n:"neg",a:this.factor()};
+    if(p.k==="id"){const w=KW(p.v);
+      if(this.isOp("(")){this.next();const args=[];if(!this.isOp(")")){args.push(this.expr());while(this.isOp(";",",")){this.next();args.push(this.expr());}}
+        if(!this.isOp(")"))this.fail("Falta cerrar el paréntesis de "+p.v);this.next();return {n:"fn",name:w,args};}
+      if(["sí","si","verdadero","true"].includes(w))return {n:"lit",v:true};
+      if(["falso","false","no"].includes(w))return {n:"lit",v:false};
+      let txt=p.v;while(this.peek()&&this.peek().k==="id"&&!this.isKw("y","o","and","or")){txt+=" "+this.next().v;}
+      return {n:"lit",v:txt};}
+    this.fail("Símbolo inesperado «"+p.v+"»");},
+  crit(){let a=this.cand();while(this.isKw("o","or")){this.next();a={n:"or",a,b:this.cand()};}return a;},
+  cand(){let a=this.cnot();while(this.isKw("y","and")){this.next();a={n:"and",a,b:this.cnot()};}return a;},
+  cnot(){if(this.isKw("no","not")&&this.t[this.i+1]){this.next();return {n:"not",a:this.cnot()};}return this.cmp();},
+  cmp(){if(this.isKw("entre","between")){this.next();const a=this.expr();if(!this.isKw("y","and"))this.fail("En «Entre» falta la «Y»");this.next();return {n:"between",a,b:this.expr()};}
+    if(this.isKw("como","like")){this.next();return {n:"like",p:this.expr()};}
+    if(this.isKw("es","is")){this.next();let neg=false;if(this.isKw("no","not")){this.next();neg=true;}if(!this.isKw("nulo","null"))this.fail("Se esperaba «Nulo»");this.next();return {n:"isnull",neg};}
+    if(this.isOp("=","<>","<",">","<=",">=")){const op=this.next().v;return {n:"cmp",op,e:this.expr()};}
+    return {n:"cmp",op:"=",e:this.expr()};}
+};
+function parseExpr(s){const p=new Parser(s);const e=p.expr();p.done();return e;}
+function parseCrit(s){const p=new Parser(s);const e=p.crit();p.done();return e;}
+function walk(n,fn){if(!n||typeof n!=="object")return;fn(n);["a","b","e","p"].forEach(k=>walk(n[k],fn));(n.args||[]).forEach(x=>walk(x,fn));}
+function num(v){if(v==null||v==="")return null;if(typeof v==="number")return v;if(typeof v==="boolean")return v?-1:0;const n=parseNum(v);return isNaN(n)?null:n;}
+function evalExpr(n,ctx){switch(n.n){
+  case "lit":return n.v;
+  case "fld":return ctx.get(n.v);
+  case "neg":{const v=num(evalExpr(n.a,ctx));return v==null?null:-v;}
+  case "bin":{const a=evalExpr(n.a,ctx),b=evalExpr(n.b,ctx);
+    if(n.op==="&")return fmt(a,"")+fmt(b,"");
+    const x=num(a),y=num(b);
+    if(n.op==="+"&&(x==null||y==null)&&(typeof a==="string"||typeof b==="string")&&a!=null&&b!=null)return String(a)+String(b);
+    if(x==null||y==null)return null;
+    if(n.op==="+")return x+y;if(n.op==="-")return x-y;if(n.op==="*")return x*y;if(y===0)throw uerr("División por cero.");return x/y;}
+  case "fn":{const v=n.args.map(a=>evalExpr(a,ctx)),w=n.name,d=v[0];
+    const dt=()=>isIso(d)?d.split("-").map(Number):null;
+    if(["año","ano","year"].includes(w)){const p=dt();return p?p[0]:null;}
+    if(["mes","month"].includes(w)){const p=dt();return p?p[1]:null;}
+    if(["día","dia","day"].includes(w)){const p=dt();return p?p[2]:null;}
+    if(["redondear","round"].includes(w)){const x=num(d),k=num(v[1])||0;return x==null?null:Math.round(x*Math.pow(10,k))/Math.pow(10,k);}
+    if(["hoy","fecha","date","ahora","now"].includes(w)){const t=new Date();return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());}
+    if(["mayús","mayus","ucase"].includes(w))return d==null?null:String(d).toUpperCase();
+    if(["siinm","iif"].includes(w))return toBool(v[0])?v[1]:v[2];
+    throw uerr("Función desconocida: "+w+". Disponibles: Año, Mes, Día, Redondear, Hoy, Mayús, SiInm.");}
+  }throw uerr("Expresión no válida.");}
+function likeRe(p){const s=String(p==null?"":p).replace(/[.+^${}()|\\]/g,"\\$&").replace(/\*/g,".*").replace(/\?/g,".").replace(/#/g,"\\d");return new RegExp("^"+s+"$","i");}
+function evalCrit(n,v,ctx){switch(n.n){
+  case "or":return evalCrit(n.a,v,ctx)||evalCrit(n.b,v,ctx);
+  case "and":return evalCrit(n.a,v,ctx)&&evalCrit(n.b,v,ctx);
+  case "not":return !evalCrit(n.a,v,ctx);
+  case "isnull":{const z=v==null||v==="";return n.neg?!z:z;}
+  case "like":return v!=null&&likeRe(evalExpr(n.p,ctx)).test(typeof v==="number"?String(v):fmt(v,""));
+  case "between":{const a=cmpVals(v,evalExpr(n.a,ctx)),b=cmpVals(v,evalExpr(n.b,ctx));return a!=null&&b!=null&&a>=0&&b<=0;}
+  case "cmp":{const c=cmpVals(v,evalExpr(n.e,ctx));if(c==null)return false;
+    return {"=":c===0,"<>":c!==0,"<":c<0,">":c>0,"<=":c<=0,">=":c>=0}[n.op];}
+  }return false;}
+function literalFrom(s){s=String(s).trim();if(s==="")return null;if(/^-?[\d.,]+$/.test(s)){const n=parseNum(s);if(!isNaN(n))return n;}const d=parseDate(s);if(d)return d;return s;}
+
+/* ---------- integridad y edición de datos ---------- */
+function validateRow(t,nd,orig){
+  t.campos.forEach(f=>{const v=nd[f.nombre];if((f.clave||f.requerido)&&(v==null||v===""))throw uerr("El campo "+f.nombre+" de "+t.nombre+" es obligatorio"+(f.clave?" (es clave principal)":"")+".");});
+  const pk=pkFields(t);if(pk.length){const key=r=>pk.map(f=>String(r[f.nombre]).toLowerCase()).join("¦");const k=key(nd);
+    if(t.filas.some(r=>r!==orig&&key(r)===k))throw uerr("Valor duplicado en la clave principal ("+pk.map(f=>f.nombre).join(", ")+") de "+t.nombre+": «"+pk.map(f=>fmt(nd[f.nombre],f.tipo)).join(", ")+"» ya existe.");}
+  db.relaciones.filter(r=>r.integridad&&r.tablaB===t.nombre).forEach(r=>{const v=nd[r.campoB];if(v==null||v==="")return;const P=T(r.tablaA);
+    if(!P||!P.filas.some(x=>eqKey(x[r.campoA],v)))throw uerr("Integridad referencial: no existe "+r.campoA+" = "+fmt(v,"")+" en la tabla "+r.tablaA+". Cargá primero ese registro en "+r.tablaA+".");});}
+function insertRow(t,data){const nd={};t.campos.forEach(f=>{let v=data[f.nombre];
+    if(f.tipo==="Autonumeración"&&(v==null||v==="")){v=t.filas.reduce((m,r)=>Math.max(m,num(r[f.nombre])||0),0)+1;}
+    if(f.tipo==="Sí/No")v=toBool(v);nd[f.nombre]=v==null?null:v;});
+  validateRow(t,nd,null);t.filas.push(nd);return nd;}
+function updateRow(t,row,nd){validateRow(t,nd,row);
+  db.relaciones.filter(r=>r.tablaA===t.nombre).forEach(r=>{const o=row[r.campoA],n=nd[r.campoA];if(eqKey(o,n))return;const C=T(r.tablaB);if(!C)return;
+    const kids=C.filas.filter(x=>eqKey(x[r.campoB],o));if(!kids.length||!r.integridad)return;
+    if(r.cascadaAct)kids.forEach(k=>k[r.campoB]=n);
+    else throw uerr("No se puede cambiar "+r.campoA+": hay "+kids.length+" registro(s) relacionado(s) en "+r.tablaB+". Activá «Actualizar en cascada» en la relación o modificá antes esos registros.");});
+  Object.keys(nd).forEach(k=>row[k]=nd[k]);}
+function deleteRow(t,row){db.relaciones.filter(r=>r.tablaA===t.nombre).forEach(r=>{const C=T(r.tablaB);if(!C)return;const kids=C.filas.filter(x=>eqKey(x[r.campoB],row[r.campoA]));
+    if(!kids.length||!r.integridad)return;
+    if(r.cascadaElim)kids.slice().forEach(k=>deleteRow(C,k));
+    else throw uerr("No se puede eliminar: el registro tiene "+kids.length+" registro(s) relacionado(s) en "+r.tablaB+". Eliminá antes esos registros o activá «Eliminar en cascada».");});
+  const i=t.filas.indexOf(row);if(i>=0)t.filas.splice(i,1);}
+
+/* ---------- motor de consultas ---------- */
+function qKeys(q){const keys=[];if(!q.tablas.length)throw uerr("Agregá al menos una tabla a la consulta.");
+  q.tablas.forEach(tn=>{const t=T(tn);if(!t)throw uerr("La tabla "+tn+" ya no existe.");t.campos.forEach(f=>keys.push({key:t.nombre+"."+f.nombre,f,t:t.nombre}));});return keys;}
+function findKey(keys,name){const n=name.toLowerCase();if(n.includes("."))return keys.filter(k=>k.key.toLowerCase()===n);return keys.filter(k=>k.f.nombre.toLowerCase()===n);}
+function compileCol(c,keys){
+  if(c.campo&&c.campo.endsWith(".*")){const tn=c.campo.slice(0,-2);if(!T(tn))throw uerr("La tabla "+tn+" ya no existe.");return {kind:"star",t:T(tn)};}
+  if(c.campo){const k=keys.find(k=>k.key.toLowerCase()===c.campo.toLowerCase());if(!k)throw uerr("El campo "+c.campo+" no está en las tablas de la consulta.");return {kind:"field",key:k.key,f:k.f};}
+  if(c.expr&&String(c.expr).trim()){const alias=String(c.alias||"").trim()||"Expr";return {kind:"expr",alias,ast:parseExpr(c.expr),src:c.expr};}
+  return {kind:"none"};}
+function joinRows(tnames,warn){let rows=[{vals:{},src:{}}];const joined=[];
+  tnames.forEach(tn=>{const t=T(tn);const rel=db.relaciones.find(r=>(r.tablaA===t.nombre&&joined.includes(r.tablaB))||(r.tablaB===t.nombre&&joined.includes(r.tablaA)));
+    if(!rel&&joined.length&&warn)warn.push("La tabla "+t.nombre+" no está relacionada con las demás: se combinan todos los registros con todos (producto cartesiano). Definí la relación en la pestaña Relaciones.");
+    let mine,ot,of;if(rel){if(rel.tablaA===t.nombre){mine=rel.campoA;ot=rel.tablaB;of=rel.campoB;}else{mine=rel.campoB;ot=rel.tablaA;of=rel.campoA;}}
+    const out=[];rows.forEach(r=>t.filas.forEach(tr=>{if(rel&&!eqKey(tr[mine],r.vals[ot+"."+of]))return;const nv=Object.assign({},r.vals);t.campos.forEach(f=>nv[t.nombre+"."+f.nombre]=tr[f.nombre]);
+      const src=Object.assign({},r.src);src[t.nombre]=tr;out.push({vals:nv,src});}));rows=out;joined.push(t.nombre);});
+  return rows;}
+function prepare(q,askParams){const keys=qKeys(q);const cols=q.columnas.map(c=>compileCol(c,keys));const aliases={};
+  cols.forEach(c=>{if(c.kind==="expr")aliases[c.alias.toLowerCase()]=c;});
+  cols.forEach((c,i)=>{const s=q.columnas[i];c.src0=s;
+    c.crit=s.criterio&&String(s.criterio).trim()?parseCrit(s.criterio):null;c.o=s.o&&String(s.o).trim()?parseCrit(s.o):null;
+    c.upd=q.tipo==="actualizacion"&&s.actualizarA&&String(s.actualizarA).trim()?parseExpr(s.actualizarA):null;});
+  const isF=n=>findKey(keys,n).length>0||(n.toLowerCase() in aliases);const names=[];
+  cols.forEach(c=>[c.ast,c.crit,c.o,c.upd].forEach(a=>walk(a,x=>{if(x.n==="fld"&&!isF(x.v)&&!names.some(m=>m.toLowerCase()===x.v.toLowerCase()))names.push(x.v);})));
+  const params={};
+  if(names.length&&askParams!==false){names.forEach(nm=>{const a=window.prompt(nm);if(a===null)throw uerr("Consulta cancelada.");params[nm.toLowerCase()]=literalFrom(a);});}
+  return {q,keys,cols,aliases,params,paramNames:names};}
+function rowCtx(P,vals){const cache={};return {get(name){const m=findKey(P.keys,name);
+    if(m.length>1)throw uerr("El campo ["+name+"] está en varias tablas: escribilo como ["+m[0].t+"].["+m[0].f.nombre+"].");
+    if(m.length===1)return vals[m[0].key];const n=name.toLowerCase();
+    if(n in P.aliases){if(!(n in cache)){cache[n]=undefined;cache[n]=evalExpr(P.aliases[n].ast,this);}return cache[n];}
+    if(n in P.params)return P.params[n];throw uerr("No se encontró el campo ["+name+"].");}};}
+function colVal(c,ctx,vals){if(c.kind==="field")return vals[c.key];if(c.kind==="expr")return evalExpr(c.ast,ctx);return null;}
+function filterRows(P,rows){const hc=P.cols.some(c=>c.crit),ho=P.cols.some(c=>c.o);if(!hc&&!ho)return rows;
+  return rows.filter(r=>{const ctx=rowCtx(P,r.vals);const ok=k=>P.cols.every(c=>!c[k]||evalCrit(c[k],colVal(c,ctx,r.vals),ctx));return (hc&&ok("crit"))||(ho&&ok("o"));});}
+function sortRows(P,rows){const sc=P.cols.filter(c=>c.src0.orden&&(c.kind==="field"||c.kind==="expr"));if(!sc.length)return rows;
+  const dec=rows.map(r=>{const ctx=rowCtx(P,r.vals);return {r,k:sc.map(c=>colVal(c,ctx,r.vals))};});
+  dec.sort((a,b)=>{for(let i=0;i<sc.length;i++){let c=sortCmp(a.k[i],b.k[i]);if(sc[i].src0.orden==="Desc")c=-c;if(c)return c;}return 0;});return dec.map(d=>d.r);}
+function headersOf(P){const out=[];const dup=n=>P.keys.filter(k=>k.f.nombre.toLowerCase()===n.toLowerCase()).length>1;
+  P.cols.forEach(c=>{if(c.src0.mostrar===false)return;
+    if(c.kind==="star")c.t.campos.forEach(f=>out.push({nombre:dup(f.nombre)?c.t.nombre+"."+f.nombre:f.nombre,tipo:f.tipo,get:(v)=>v[c.t.nombre+"."+f.nombre]}));
+    else if(c.kind==="field")out.push({nombre:dup(c.f.nombre)?c.key:c.f.nombre,tipo:c.f.tipo,get:(v)=>v[c.key]});
+    else if(c.kind==="expr")out.push({nombre:c.alias,tipo:"",col:c});});return out;}
+function runSelect(q,opts){opts=opts||{};const warn=[];const P=prepare(q,opts.ask);let rows=joinRows(q.tablas,warn);rows=filterRows(P,rows);rows=sortRows(P,rows);
+  const hs=headersOf(P);const filas=rows.map(r=>{const ctx=rowCtx(P,r.vals);return hs.map(h=>h.col?evalExpr(h.col.ast,ctx):h.get(r.vals));});
+  hs.forEach((h,i)=>{if(!h.tipo){h.tipo=filas.some(f=>typeof f[i]==="number")?"Número":"";}});
+  return {cols:hs.map(h=>({nombre:h.nombre,tipo:h.tipo})),filas,warn,P,rows};}
+function queryHeaders(q){try{const P=prepare(q,false);return headersOf(P).map(h=>h.nombre);}catch(e){return [];}}
+function agg(fn,arr){const ns=arr.map(num).filter(x=>x!=null);
+  if(fn==="Cuenta")return arr.filter(x=>x!=null&&x!=="").length;if(!ns.length)return null;
+  if(fn==="Suma")return ns.reduce((a,b)=>a+b,0);if(fn==="Promedio")return ns.reduce((a,b)=>a+b,0)/ns.length;
+  if(fn==="Máx")return Math.max(...ns);if(fn==="Mín")return Math.min(...ns);return null;}
+function runCrosstab(q){const warn=[];const P=prepare(q);let rows=joinRows(q.tablas,warn);rows=filterRows(P,rows);
+  const rc=P.cols.filter(c=>c.src0.rol==="fila"),cc=P.cols.filter(c=>c.src0.rol==="columna"),vc=P.cols.filter(c=>c.src0.rol==="valor");
+  if(!rc.length||cc.length!==1||vc.length!==1)throw uerr("Una consulta de referencias cruzadas necesita al menos un «Encabezado de fila», exactamente un «Encabezado de columna» y exactamente un «Valor».");
+  const fn=vc[0].src0.funcion||"Suma";const groups=new Map(),colset=[];
+  rows.forEach(r=>{const ctx=rowCtx(P,r.vals);const rv=rc.map(c=>colVal(c,ctx,r.vals)),cv=colVal(cc[0],ctx,r.vals),vv=colVal(vc[0],ctx,r.vals);
+    const k=JSON.stringify(rv);if(!groups.has(k))groups.set(k,{rv,cells:new Map(),all:[]});const g=groups.get(k);
+    const ck=JSON.stringify(cv);if(!colset.some(x=>x.k===ck))colset.push({k:ck,v:cv});if(!g.cells.has(ck))g.cells.set(ck,[]);g.cells.get(ck).push(vv);g.all.push(vv);});
+  colset.sort((a,b)=>sortCmp(a.v,b.v));
+  const nm=c=>c.kind==="expr"?c.alias:c.kind==="field"?c.f.nombre:"";const vt=vc[0].kind==="field"&&fn!=="Cuenta"?vc[0].f.tipo:"Número";
+  const cols=rc.map(c=>({nombre:nm(c),tipo:c.kind==="field"?c.f.tipo:""})).concat(colset.map(x=>({nombre:fmt(x.v,"")||"(vacío)",tipo:vt})),[{nombre:"Total "+fn,tipo:vt}]);
+  const filas=[...groups.values()].sort((a,b)=>{for(let i=0;i<a.rv.length;i++){const c=sortCmp(a.rv[i],b.rv[i]);if(c)return c;}return 0;})
+    .map(g=>g.rv.concat(colset.map(x=>g.cells.has(x.k)?agg(fn,g.cells.get(x.k)):null),[agg(fn,g.all)]));
+  return {cols,filas,warn};}
+function runAction(q,confirmFn){const t=T(q.tablas[0]);
+  if(q.tipo==="datosanexados"){const D=T(q.destino);if(!D)throw uerr("Elegí la tabla de destino de los datos anexados.");
+    const warn=[];const P=prepare(q);let rows=joinRows(q.tablas,warn);rows=filterRows(P,rows);
+    const map=P.cols.map((c,i)=>({c,dest:q.columnas[i].anexarA})).filter(x=>x.dest&&x.c.kind!=="none");if(!map.length)throw uerr("Indicá en la fila «Anexar a» a qué campo de "+D.nombre+" va cada columna.");
+    if(!confirmFn("Se van a anexar "+rows.length+" registro(s) a la tabla "+D.nombre+". Esta acción no se puede deshacer. ¿Continuar?"))return null;
+    return withSnapshot(()=>{rows.forEach(r=>{const ctx=rowCtx(P,r.vals);const data={};map.forEach(m=>{const f=F(D,m.dest);if(f)data[f.nombre]=parseVal(f,colVal(m.c,ctx,r.vals));});insertRow(D,data);});return "Se anexaron "+rows.length+" registro(s) a "+D.nombre+".";});}
+  if(q.tablas.length!==1)throw uerr("Las consultas de actualización y de eliminación del simulador trabajan sobre una sola tabla. Dejá solo la tabla que querés modificar.");
+  const P=prepare(q);const rows=filterRows(P,t.filas.map(r=>{const vals={};t.campos.forEach(f=>vals[t.nombre+"."+f.nombre]=r[f.nombre]);return {vals,src:{[t.nombre]:r}};}));
+  if(q.tipo==="actualizacion"){const up=P.cols.filter(c=>c.upd);if(!up.length)throw uerr("Escribí en la fila «Actualizar a» el nuevo valor o la expresión (por ejemplo [Precio]*1,1).");
+    if(up.some(c=>c.kind!=="field"))throw uerr("«Actualizar a» solo puede usarse en columnas que sean campos de la tabla.");
+    if(!confirmFn("Se van a actualizar "+rows.length+" registro(s) de "+t.nombre+". Esta acción no se puede deshacer. ¿Continuar?"))return null;
+    return withSnapshot(()=>{rows.forEach(r=>{const ctx=rowCtx(P,r.vals);const row=r.src[t.nombre];const nd=Object.assign({},row);up.forEach(c=>{nd[c.f.nombre]=parseVal(c.f,evalExpr(c.upd,ctx));});updateRow(t,row,nd);});
+      return "Se actualizaron "+rows.length+" registro(s) de "+t.nombre+".";});}
+  if(q.tipo==="eliminacion"){if(!P.cols.some(c=>c.crit||c.o)&&!confirmFn("La consulta no tiene criterios: se eliminarán TODOS los registros de "+t.nombre+". ¿Seguro?"))return null;
+    if(!confirmFn("Se van a eliminar "+rows.length+" registro(s) de "+t.nombre+". Esta acción no se puede deshacer. ¿Continuar?"))return null;
+    return withSnapshot(()=>{rows.forEach(r=>deleteRow(t,r.src[t.nombre]));return "Se eliminaron "+rows.length+" registro(s) de "+t.nombre+".";});}
+  throw uerr("Tipo de consulta desconocido.");}
+function splitTop(s,re){const out=[];let cur="",q=null,b=0;
+  for(let i=0;i<s.length;i++){const ch=s[i];if(q){cur+=ch;if(ch===q)q=null;continue;}if(ch==='"'||ch==="'"||ch==="#"){q=ch;cur+=ch;continue;}if(ch==="[")b++;if(ch==="]")b--;
+    if(!b){const m=re.exec(s.slice(i));if(m&&m.index===0&&/\s/.test(s[i])){out.push(cur);cur="";i+=m[0].length-1;continue;}}cur+=ch;}
+  out.push(cur);return out.map(x=>x.trim()).filter(Boolean);}
+function critOne(col,c){c=c.trim();let m;
+  if((m=/^(no|not)\s+(.*)$/i.exec(c)))return "NOT ("+critOne(col,m[2])+")";
+  if(/^(<>|<=|>=|=|<|>)/.test(c))return col+" "+c;
+  if((m=/^entre\s+(.+?)\s+(y|and)\s+(.+)$/i.exec(c)))return col+" BETWEEN "+m[1]+" AND "+m[3];
+  if((m=/^como\s+(.*)$/i.exec(c)))return col+" LIKE "+m[1];
+  if(/^es\s+no\s+nulo$/i.test(c))return col+" IS NOT NULL";if(/^es\s+nulo$/i.test(c))return col+" IS NULL";
+  if(/^\[.*\]$/.test(c)||/^-?[\d.,]+$/.test(c)||/^#.*#$/.test(c)||/^".*"$/.test(c))return col+" = "+c;
+  if(/^(s[ií]|verdadero)$/i.test(c))return col+" = True";if(/^(no|falso)$/i.test(c))return col+" = False";
+  return col+' = "'+c+'"';}
+function critSQL(col,c){c=String(c).trim();c=c.replace(/(^|[^#\d\/])(\d{1,2}\/\d{1,2}\/\d{4})(?!#)/g,"$1#$2#");if(/^entre\s/i.test(c))return critOne(col,c);
+  const ors=splitTop(c,/^\s+(o|or)\s+/i).map(p=>{if(/^entre\s/i.test(p))return critOne(col,p);const ands=splitTop(p,/^\s+(y|and)\s+/i).map(a=>critOne(col,a));return ands.length>1?"("+ands.join(" AND ")+")":ands[0];});
+  return ors.length>1?"("+ors.join(" OR ")+")":ors[0];}
+function toSQL(q){const cols=q.columnas;const nm=c=>c.campo?c.campo.replace(/\.\*$/,".*"):"("+(c.expr||"")+")";
+  let from=q.tablas[0]||"";const joined=[q.tablas[0]];
+  q.tablas.slice(1).forEach(tn=>{const r=db.relaciones.find(r=>(r.tablaA===tn&&joined.includes(r.tablaB))||(r.tablaB===tn&&joined.includes(r.tablaA)));
+    from=r?"("+from+" INNER JOIN "+tn+" ON "+r.tablaA+"."+r.campoA+" = "+r.tablaB+"."+r.campoB+")":from+", "+tn;joined.push(tn);});
+  if(from.startsWith("("))from=from.slice(1,-1);
+  const wpart=k=>cols.filter(c=>c[k]&&String(c[k]).trim()).map(c=>critSQL(nm(c),c[k]));const w1=wpart("criterio"),w2=wpart("o");
+  let where="";if(w1.length||w2.length){where="\nWHERE "+[w1,w2].filter(x=>x.length).map(x=>"("+x.join(" AND ")+")").join(" OR ");}
+  const order=cols.filter(c=>c.orden).map(c=>nm(c)+(c.orden==="Desc"?" DESC":""));const ob=order.length?"\nORDER BY "+order.join(", "):"";
+  if(q.tipo==="actualizacion")return "UPDATE "+from+"\nSET "+cols.filter(c=>c.actualizarA).map(c=>nm(c)+" = "+c.actualizarA).join(", ")+where+";";
+  if(q.tipo==="eliminacion")return "DELETE "+from+".*\nFROM "+from+where+";";
+  const sel=cols.filter(c=>c.mostrar!==false&&(c.campo||c.expr)).map(c=>c.campo?nm(c):"("+c.expr+") AS "+(c.alias||"Expr"));
+  if(q.tipo==="datosanexados"){const m=cols.filter(c=>c.anexarA);return "INSERT INTO "+(q.destino||"?")+" ("+m.map(c=>c.anexarA).join(", ")+")\nSELECT "+m.map(nm).join(", ")+"\nFROM "+from+where+";";}
+  if(q.tipo==="refcruzadas"){const v=cols.find(c=>c.rol==="valor"),cc=cols.find(c=>c.rol==="columna"),rr=cols.filter(c=>c.rol==="fila");
+    const fn={Suma:"Sum",Cuenta:"Count",Promedio:"Avg","Máx":"Max","Mín":"Min"}[(v&&v.funcion)||"Suma"];
+    return "TRANSFORM "+fn+"("+(v?nm(v):"?")+")\nSELECT "+rr.map(nm).join(", ")+"\nFROM "+from+where+"\nGROUP BY "+rr.map(nm).join(", ")+"\nPIVOT "+(cc?nm(cc):"?")+";";}
+  return "SELECT "+sel.join(", ")+"\nFROM "+from+where+ob+";";}
+
+/* ---------- archivo ---------- */
+function download(name,text,mime){const b=new Blob([text],{type:mime||"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function safeName(s){return String(s||"base").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w\-]+/g,"_");}
+function exportDb(suf){const o=Object.assign({},clone(db),{app:APP,version:VERSION,exportado:new Date().toISOString()});download(safeName(db.nombre)+(suf||"")+".json",JSON.stringify(o,null,2));}
+function importDb(text){let o;try{o=JSON.parse(text);}catch(e){throw uerr("El archivo no es un JSON válido.");}
+  if(!o||!Array.isArray(o.tablas)||o.tablas.some(t=>!t||!t.nombre||!Array.isArray(t.campos)))throw uerr("El archivo no parece una base exportada del simulador.");db=normDb(o);save();}
+function csv(res){const q=v=>{const s=String(v==null?"":v);return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  return "\ufeff"+[res.cols.map(c=>q(c.nombre)).join(";")].concat(res.filas.map(f=>f.map((v,i)=>q(fmt(v,res.cols[i].tipo))).join(";"))).join("\r\n");}
+
+/* ---------- base de ejemplo ---------- */
+function ejemplo(){const d=emptyDb();d.nombre="Comercial Ejemplo";
+  const cl=[["Ana Benítez","Hernandarias","0981 100 001"],["Carlos Giménez","Ciudad del Este","0982 100 002"],["María Ortiz","Hernandarias","0983 100 003"],["José Duarte","Presidente Franco","0984 100 004"],["Laura Villalba","Minga Guazú","0985 100 005"],["Pedro Acosta","Ciudad del Este","0986 100 006"],["Rosa Cabrera","Hernandarias","0987 100 007"],["Luis Fernández","Santa Rita","0988 100 008"]];
+  const pr=[["Yerba mate 1 kg","Almacén",28000,40],["Aceite 900 ml","Almacén",18500,30],["Detergente 750 ml","Limpieza",9500,25],["Papel higiénico x4","Limpieza",12000,50],["Gaseosa 2 L","Bebidas",13000,60],["Agua mineral 2 L","Bebidas",7000,80]];
+  d.tablas.push({nombre:"CLIENTES",campos:[{nombre:"IdCliente",tipo:"Autonumeración",clave:true},{nombre:"Nombre",tipo:"Texto corto",requerido:true},{nombre:"Ciudad",tipo:"Texto corto"},{nombre:"Telefono",tipo:"Texto corto"}],
+    filas:cl.map((c,i)=>({IdCliente:i+1,Nombre:c[0],Ciudad:c[1],Telefono:c[2]}))});
+  d.tablas.push({nombre:"PRODUCTOS",campos:[{nombre:"IdProducto",tipo:"Autonumeración",clave:true},{nombre:"Descripcion",tipo:"Texto corto",requerido:true},{nombre:"Categoria",tipo:"Texto corto"},{nombre:"Precio",tipo:"Moneda"},{nombre:"Stock",tipo:"Número"}],
+    filas:pr.map((p,i)=>({IdProducto:i+1,Descripcion:p[0],Categoria:p[1],Precio:p[2],Stock:p[3]}))});
+  const ve=[];for(let i=0;i<20;i++){const m=3+(i%3),dd=2+((i*7)%26);ve.push({IdVenta:i+1,IdCliente:1+((i*3)%8),IdProducto:1+((i*5)%6),Fecha:"2027-"+pad(m)+"-"+pad(dd),Cantidad:1+((i*2)%5),Contado:i%3!==0});}
+  d.tablas.push({nombre:"VENTAS",campos:[{nombre:"IdVenta",tipo:"Autonumeración",clave:true},{nombre:"IdCliente",tipo:"Número",requerido:true},{nombre:"IdProducto",tipo:"Número",requerido:true},{nombre:"Fecha",tipo:"Fecha/Hora",requerido:true},{nombre:"Cantidad",tipo:"Número",requerido:true},{nombre:"Contado",tipo:"Sí/No"}],filas:ve});
+  d.relaciones.push({tablaA:"CLIENTES",campoA:"IdCliente",tablaB:"VENTAS",campoB:"IdCliente",integridad:true,cascadaAct:true,cascadaElim:false});
+  d.relaciones.push({tablaA:"PRODUCTOS",campoA:"IdProducto",tablaB:"VENTAS",campoB:"IdProducto",integridad:true,cascadaAct:true,cascadaElim:false});
+  const col=(campo,o)=>Object.assign({campo,expr:"",alias:"",mostrar:true,orden:"",criterio:"",o:""},o||{});
+  const ex=(alias,expr,o)=>Object.assign(col(""),{alias,expr},o||{});
+  d.consultas.push({nombre:"Clientes de Hernandarias",tipo:"seleccion",tablas:["CLIENTES"],columnas:[col("CLIENTES.Nombre",{orden:"Asc"}),col("CLIENTES.Ciudad",{criterio:"Hernandarias"}),col("CLIENTES.Telefono")]});
+  d.consultas.push({nombre:"Productos de más de 10.000",tipo:"seleccion",tablas:["PRODUCTOS"],columnas:[col("PRODUCTOS.Descripcion"),col("PRODUCTOS.Categoria"),col("PRODUCTOS.Precio",{criterio:">10000",orden:"Desc"})]});
+  d.consultas.push({nombre:"Detalle de ventas",tipo:"seleccion",tablas:["VENTAS","CLIENTES","PRODUCTOS"],columnas:[col("VENTAS.Fecha",{orden:"Asc"}),col("CLIENTES.Nombre"),col("PRODUCTOS.Descripcion"),col("VENTAS.Cantidad"),col("PRODUCTOS.Precio"),ex("Importe","[Cantidad]*[Precio]")]});
+  d.consultas.push({nombre:"Ventas de una ciudad (parámetro)",tipo:"seleccion",tablas:["VENTAS","CLIENTES","PRODUCTOS"],columnas:[col("CLIENTES.Ciudad",{criterio:"[Ingrese la ciudad]"}),col("CLIENTES.Nombre",{orden:"Asc"}),col("PRODUCTOS.Descripcion"),col("VENTAS.Fecha"),ex("Importe","[Cantidad]*[Precio]")]});
+  d.consultas.push({nombre:"Ventas por producto y mes",tipo:"refcruzadas",tablas:["VENTAS","PRODUCTOS"],columnas:[col("PRODUCTOS.Descripcion",{rol:"fila"}),ex("Mes","Mes([Fecha])",{rol:"columna"}),ex("Importe","[Cantidad]*[Precio]",{rol:"valor",funcion:"Suma"})]});
+  d.consultas.push({nombre:"Aumentar 10% las bebidas",tipo:"actualizacion",tablas:["PRODUCTOS"],columnas:[col("PRODUCTOS.Categoria",{criterio:"Bebidas"}),col("PRODUCTOS.Precio",{actualizarA:"Redondear([Precio]*1,1;0)"})]});
+  d.formularios.push({nombre:"Clientes y sus ventas",tabla:"CLIENTES",sub:"VENTAS"});
+  d.informes.push({nombre:"Ventas por cliente",origen:{tipo:"consulta",nombre:"Detalle de ventas"},agrupar:"Nombre",campos:["Fecha","Descripcion","Cantidad","Importe"],sumar:["Cantidad","Importe"]});
+  return d;}
+
+/* ---------- interfaz ---------- */
+const TABS=[["tablas","Tablas"],["relaciones","Relaciones"],["consultas","Consultas"],["formularios","Formularios"],["informes","Informes"],["archivo","Archivo"],["ayuda","Ayuda"]];
+const st={tab:"tablas",view:null};
+function go(tab,view){st.tab=tab;st.view=view||null;render();try{window.scrollTo(0,0);}catch(e){}}
+function render(){$("#dbName").textContent="Base: "+db.nombre;
+  $("#tabs").innerHTML=TABS.map(([k,l])=>'<button class="tab'+(st.tab===k?" on":"")+'" data-act="tab" data-k="'+k+'">'+l+'</button>').join("");
+  const m=$("#main");try{m.innerHTML=(VIEWS[st.tab]||VIEWS.tablas)();}catch(e){m.innerHTML='<div class="panel"><b>No se pudo mostrar esta vista.</b><p class="muted">'+esc(e.message)+'</p><button class="btn ghost sm" data-act="tab" data-k="'+st.tab+'">Volver</button></div>';st.view=null;}}
+function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(String(v)===String(sel)?" selected":"")+'>'+esc(l==null?v:l)+'</option>';}
+function cellInput(f,v,attrs){const a=attrs||"";
+  if(f.tipo==="Sí/No")return '<input type="checkbox" '+a+(toBool(v)?" checked":"")+'>';
+  if(f.tipo==="Autonumeración")return '<input type="text" readonly value="'+(v==null?"(nuevo)":esc(v))+'" '+a+'>';
+  if(f.tipo==="Fecha/Hora")return '<input type="date" value="'+esc(v||"")+'" '+a+'>';
+  if(NUMT.includes(f.tipo))return '<input type="text" inputmode="decimal" value="'+esc(v==null?"":fmt(v,f.tipo==="Moneda"?"Número":f.tipo))+'" '+a+'>';
+  return '<input type="text" value="'+esc(v==null?"":v)+'" '+a+'>';}
+function datasheet(t,o){o=o||{};const fixed=o.fixed||{};const vis=t.campos.filter(f=>!(f.nombre in fixed));const box=o.box||"nuevo";
+  let h='<div class="scroll"><table class="ds"><thead><tr>'+vis.map(f=>'<th>'+(f.clave?"🔑 ":"")+esc(f.nombre)+'<div class="muted" style="font-weight:400;font-size:.7rem">'+esc(f.tipo)+'</div></th>').join("")+'<th></th></tr></thead><tbody>';
+  let n=0;t.filas.forEach((r,ri)=>{if(o.filter&&!o.filter(r))return;n++;
+    h+='<tr>'+vis.map(f=>'<td'+(NUMT.includes(f.tipo)?' class="num"':'')+'>'+cellInput(f,r[f.nombre],'data-chg="cell" data-t="'+esc(t.nombre)+'" data-ri="'+ri+'" data-f="'+esc(f.nombre)+'"')+'</td>').join("")+
+      '<td><button class="btn ghost sm" data-act="delRow" data-t="'+esc(t.nombre)+'" data-ri="'+ri+'" title="Eliminar registro">🗑</button></td></tr>';});
+  h+='<tr class="new" id="'+box+'">'+vis.map(f=>'<td>'+cellInput(f,null,'data-new="'+esc(f.nombre)+'" placeholder="'+esc(f.nombre)+'"')+'</td>').join("")+
+    '<td><button class="btn primary sm" data-act="addRow" data-t="'+esc(t.nombre)+'" data-box="'+box+'" data-fixed="'+esc(JSON.stringify(fixed))+'">Agregar</button></td></tr>';
+  return h+'</tbody></table></div><p class="muted">'+n+' registro(s). Los cambios en una celda se guardan al salir de ella. La última fila (sombreada) sirve para agregar un registro nuevo.</p>';}
+function resultTable(res,title){let h='<div class="scroll"><table class="ds"><thead><tr>'+res.cols.map(c=>'<th>'+esc(c.nombre)+'</th>').join("")+'</tr></thead><tbody>';
+  res.filas.forEach(f=>{h+='<tr>'+f.map((v,i)=>'<td'+(typeof v==="number"?' class="num"':'')+'>'+esc(fmt(v,res.cols[i].tipo))+'</td>').join("")+'</tr>';});
+  if(!res.filas.length)h+='<tr><td colspan="'+Math.max(1,res.cols.length)+'" class="muted">La consulta no devolvió registros.</td></tr>';
+  return h+'</tbody></table></div><div class="row" style="margin-top:8px"><span class="muted">'+res.filas.length+' registro(s)'+(title?" · "+esc(title):"")+'</span><button class="btn link sm" data-act="csv">Exportar resultado a CSV</button></div>'+
+    (res.warn&&res.warn.length?'<div class="note">⚠️ '+res.warn.map(esc).join("<br>")+'</div>':"");}
+
+const VIEWS={
+tablas(){const v=st.view;
+  if(v&&v.k==="diseno")return disenoView(v);
+  if(v&&v.k==="datos"){const t=T(v.t);if(!t){st.view=null;return VIEWS.tablas();}
+    return '<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="tablas">← Tablas</button><h2 style="margin:0">'+esc(t.nombre)+' <span class="pill s">Vista Hoja de datos</span></h2><span class="spacer"></span><button class="btn ghost sm" data-act="diseno" data-t="'+esc(t.nombre)+'">Vista Diseño</button></div>'+datasheet(t)+'</div>';}
+  let h='<div class="panel"><div class="row"><h2 style="margin:0">Tablas</h2><span class="spacer"></span><button class="btn primary sm" data-act="newTable">+ Nueva tabla</button></div>';
+  if(!db.tablas.length)h+='<p class="lead">Tu base está vacía. Creá una tabla en <b>Vista Diseño</b> (nombres de campo, tipos de datos y clave principal) o cargá la base de ejemplo para practicar.</p><button class="btn ghost" data-act="sample">Cargar base de ejemplo (Comercial Ejemplo)</button>';
+  else h+='<div class="list" style="margin-top:12px">'+db.tablas.map(t=>'<div class="item"><div class="nm">▦ '+esc(t.nombre)+'</div><div class="ds">'+t.campos.length+' campos · '+t.filas.length+' registros · clave: '+esc(pkFields(t).map(f=>f.nombre).join(", ")||"sin clave")+'</div><div class="row"><button class="btn primary sm" data-act="datos" data-t="'+esc(t.nombre)+'">Abrir datos</button><button class="btn ghost sm" data-act="diseno" data-t="'+esc(t.nombre)+'">Diseño</button><button class="btn ghost sm" data-act="delTable" data-t="'+esc(t.nombre)+'">Eliminar</button></div></div>').join("")+'</div>';
+  return h+'</div>';},
+relaciones(){const v=st.view||(st.view={k:"rel",d:{tablaA:"",campoA:"",tablaB:"",campoB:"",integridad:true,cascadaAct:false,cascadaElim:false}});const d=v.d;
+  const tA=T(d.tablaA),tB=T(d.tablaB);
+  let h='<div class="panel"><h2>Relaciones</h2>'+diagram()+'<h3>Relaciones definidas</h3>';
+  h+=db.relaciones.length?'<div class="scroll"><table class="ds"><thead><tr><th>Tabla principal (lado 1)</th><th>Tabla relacionada (lado ∞)</th><th>Integridad</th><th>Cascada</th><th></th></tr></thead><tbody>'+
+    db.relaciones.map((r,i)=>'<tr><td>'+esc(r.tablaA)+'.<b>'+esc(r.campoA)+'</b></td><td>'+esc(r.tablaB)+'.<b>'+esc(r.campoB)+'</b></td><td>'+(r.integridad?"Exigida":"No")+'</td><td>'+[r.cascadaAct?"Actualizar":"",r.cascadaElim?"Eliminar":""].filter(Boolean).join(", ")+'</td><td><button class="btn ghost sm" data-act="delRel" data-i="'+i+'">Eliminar</button></td></tr>').join("")+'</tbody></table></div>':'<p class="muted">Todavía no hay relaciones.</p>';
+  h+='<h3>Nueva relación (uno a varios)</h3><div class="pf">'+
+    '<div><label>Tabla principal (lado uno)</label><select data-chg="rel" data-k="tablaA">'+opt("","— elegir —",d.tablaA)+db.tablas.map(t=>opt(t.nombre,t.nombre,d.tablaA)).join("")+'</select></div>'+
+    '<div><label>Campo de la tabla principal (su clave)</label><select data-chg="rel" data-k="campoA">'+opt("","— elegir —",d.campoA)+(tA?tA.campos.map(f=>opt(f.nombre,(f.clave?"🔑 ":"")+f.nombre,d.campoA)).join(""):"")+'</select></div>'+
+    '<div><label>Tabla relacionada (lado varios)</label><select data-chg="rel" data-k="tablaB">'+opt("","— elegir —",d.tablaB)+db.tablas.map(t=>opt(t.nombre,t.nombre,d.tablaB)).join("")+'</select></div>'+
+    '<div><label>Campo de la tabla relacionada (clave externa)</label><select data-chg="rel" data-k="campoB">'+opt("","— elegir —",d.campoB)+(tB?tB.campos.map(f=>opt(f.nombre,f.nombre,d.campoB)).join(""):"")+'</select></div></div>'+
+    '<label class="chk"><input type="checkbox" data-chg="rel" data-k="integridad"'+(d.integridad?" checked":"")+'> Exigir integridad referencial</label>'+
+    '<label class="chk"><input type="checkbox" data-chg="rel" data-k="cascadaAct"'+(d.cascadaAct?" checked":"")+'> Actualizar en cascada los campos relacionados</label>'+
+    '<label class="chk"><input type="checkbox" data-chg="rel" data-k="cascadaElim"'+(d.cascadaElim?" checked":"")+'> Eliminar en cascada los registros relacionados</label>'+
+    '<div class="row" style="margin-top:10px"><button class="btn primary sm" data-act="addRel">Crear relación</button></div></div>';
+  return h;},
+consultas(){const v=st.view;if(v&&v.k==="qdis")return qDesign(v);
+  if(v&&v.k==="qres")return '<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="consultas">← Consultas</button><h2 style="margin:0">'+esc(v.titulo)+' <span class="pill">Vista Hoja de datos</span></h2></div>'+resultTable(v.res)+'</div>';
+  let h='<div class="panel"><div class="row"><h2 style="margin:0">Consultas</h2><span class="spacer"></span><button class="btn primary sm" data-act="newQ">+ Nueva consulta</button></div>';
+  if(!db.consultas.length)h+='<p class="muted">No hay consultas guardadas.</p>';
+  else h+='<div class="list" style="margin-top:12px">'+db.consultas.map((q,i)=>'<div class="item"><div class="nm">'+esc(q.nombre)+'<span class="pill'+(q.tipo==="seleccion"?"":q.tipo==="refcruzadas"?" p":" a")+'">'+esc(TIPOQ[q.tipo]||q.tipo)+'</span></div><div class="ds">Tablas: '+esc(q.tablas.join(", "))+'</div><div class="row"><button class="btn primary sm" data-act="runQ" data-i="'+i+'">'+(["seleccion","refcruzadas"].includes(q.tipo)?"Ejecutar":"! Ejecutar")+'</button><button class="btn ghost sm" data-act="openQ" data-i="'+i+'">Diseño</button><button class="btn ghost sm" data-act="delQ" data-i="'+i+'">Eliminar</button></div></div>').join("")+'</div>';
+  return h+'</div>';},
+formularios(){const v=st.view;if(v&&v.k==="form")return formView(v);
+  const d=(v&&v.k==="fnew")?v.d:null;
+  let h='<div class="panel"><div class="row"><h2 style="margin:0">Formularios</h2><span class="spacer"></span><button class="btn primary sm" data-act="newForm">+ Nuevo formulario</button></div>';
+  if(d){const subs=db.relaciones.filter(r=>r.tablaA===d.tabla).map(r=>r.tablaB);
+    h+='<div class="pf" style="margin-top:12px"><div><label>Nombre del formulario</label><input type="text" data-chg="fnew" data-k="nombre" value="'+esc(d.nombre)+'"></div>'+
+      '<div><label>Tabla principal</label><select data-chg="fnew" data-k="tabla">'+opt("","— elegir —",d.tabla)+db.tablas.map(t=>opt(t.nombre,t.nombre,d.tabla)).join("")+'</select></div>'+
+      '<div><label>Subformulario (tabla relacionada, opcional)</label><select data-chg="fnew" data-k="sub">'+opt("","(sin subformulario)",d.sub)+subs.map(s=>opt(s,s,d.sub)).join("")+'</select></div></div>'+
+      '<p class="muted">El subformulario muestra los registros de la tabla relacionada que corresponden al registro actual (necesita una relación uno a varios).</p><div class="row"><button class="btn primary sm" data-act="saveForm">Crear formulario</button><button class="btn ghost sm" data-act="tab" data-k="formularios">Cancelar</button></div>';}
+  h+=db.formularios.length?'<div class="list" style="margin-top:12px">'+db.formularios.map((f,i)=>'<div class="item"><div class="nm">📝 '+esc(f.nombre)+'</div><div class="ds">'+esc(f.tabla)+(f.sub?" con subformulario "+esc(f.sub):"")+'</div><div class="row"><button class="btn primary sm" data-act="openForm" data-i="'+i+'">Abrir</button><button class="btn ghost sm" data-act="delForm" data-i="'+i+'">Eliminar</button></div></div>').join("")+'</div>':(d?"":'<p class="muted">No hay formularios.</p>');
+  return h+'</div>';},
+informes(){const v=st.view;if(v&&v.k==="rep")return repView(v);
+  const d=(v&&v.k==="rnew")?v.d:null;
+  let h='<div class="panel"><div class="row"><h2 style="margin:0">Informes</h2><span class="spacer"></span><button class="btn primary sm" data-act="newRep">+ Nuevo informe</button></div>';
+  if(d){const cols=srcCols(d.origen);
+    h+='<div class="pf" style="margin-top:12px"><div><label>Nombre del informe</label><input type="text" data-chg="rnew" data-k="nombre" value="'+esc(d.nombre)+'"></div>'+
+      '<div><label>Origen de los datos</label><select data-chg="rnew" data-k="origen">'+opt("","— elegir —",d.origen)+db.tablas.map(t=>opt("tabla:"+t.nombre,"Tabla: "+t.nombre,d.origen)).join("")+db.consultas.filter(q=>q.tipo==="seleccion").map(q=>opt("consulta:"+q.nombre,"Consulta: "+q.nombre,d.origen)).join("")+'</select></div>'+
+      '<div><label>Agrupar por (opcional)</label><select data-chg="rnew" data-k="agrupar">'+opt("","(sin agrupar)",d.agrupar)+cols.map(c=>opt(c,c,d.agrupar)).join("")+'</select></div></div>';
+    if(cols.length)h+='<div class="pf"><div><label>Campos a mostrar</label>'+cols.map(c=>'<label class="chk"><input type="checkbox" data-chg="rnew" data-k="campos" data-c="'+esc(c)+'"'+(d.campos.includes(c)?" checked":"")+'> '+esc(c)+'</label>').join("")+'</div>'+
+      '<div><label>Campos a sumar (subtotales y total)</label>'+cols.map(c=>'<label class="chk"><input type="checkbox" data-chg="rnew" data-k="sumar" data-c="'+esc(c)+'"'+(d.sumar.includes(c)?" checked":"")+'> '+esc(c)+'</label>').join("")+'</div></div>';
+    h+='<div class="row"><button class="btn primary sm" data-act="saveRep">Crear informe</button><button class="btn ghost sm" data-act="tab" data-k="informes">Cancelar</button></div>';}
+  h+=db.informes.length?'<div class="list" style="margin-top:12px">'+db.informes.map((r,i)=>'<div class="item"><div class="nm">📄 '+esc(r.nombre)+'</div><div class="ds">'+esc((r.origen.tipo==="tabla"?"Tabla ":"Consulta ")+r.origen.nombre)+(r.agrupar?" · agrupado por "+esc(r.agrupar):"")+'</div><div class="row"><button class="btn primary sm" data-act="openRep" data-i="'+i+'">Vista previa</button><button class="btn ghost sm" data-act="delRep" data-i="'+i+'">Eliminar</button></div></div>').join("")+'</div>':(d?"":'<p class="muted">No hay informes.</p>');
+  return h+'</div>';},
+archivo(){const n=db.tablas.reduce((a,t)=>a+t.filas.length,0);
+  return '<div class="panel"><h2>Archivo</h2><div class="field"><label>Nombre de la base</label><input type="text" data-chg="dbname" value="'+esc(db.nombre)+'"></div>'+
+  '<p class="muted">Contenido: '+db.tablas.length+' tablas, '+n+' registros, '+db.relaciones.length+' relaciones, '+db.consultas.length+' consultas, '+db.formularios.length+' formularios y '+db.informes.length+' informes. Todo se guarda automáticamente <b>solo en este navegador</b>.</p>'+
+  '<h3>Entregar o respaldar</h3><div class="row"><button class="btn primary" data-act="export">⬇ Exportar base (.json)</button><label class="btn ghost" style="display:inline-block">⬆ Importar base (.json)<input type="file" accept=".json,application/json" data-chg="import" style="display:none"></label></div>'+
+  '<p class="muted">Para las tareas de crédito, entregá el archivo .json exportado en tu carpeta de Drive. Si cambiás de celular o de navegador, importá ese archivo para seguir trabajando.</p>'+
+  '<h3>Empezar de nuevo</h3><div class="row"><button class="btn ghost" data-act="sample">Cargar base de ejemplo</button><button class="btn danger" data-act="newDb">Nueva base vacía</button></div>'+
+  '<p class="muted">Ambas opciones reemplazan la base actual. Exportala antes si querés conservarla.</p></div>';},
+ayuda(){return '<div class="panel help"><h2>Ayuda rápida</h2>'+
+  '<p>Este simulador reproduce lo básico de Microsoft Access para practicar sin laboratorio y sin instalar nada. Lo que hagas acá se hace igual en Access o en LibreOffice Base (gratuito).</p>'+
+  '<h3>Pasos de trabajo</h3><ol><li><b>Tablas → Nueva tabla</b>: escribí los campos, elegí el tipo de dato y marcá la clave principal (🔑).</li><li><b>Abrir datos</b>: cargá los registros en la Vista Hoja de datos.</li><li><b>Relaciones</b>: uní la clave principal de una tabla con la clave externa de otra y exigí integridad referencial.</li><li><b>Consultas</b>: elegí las tablas, los campos, el orden y los criterios en la cuadrícula de diseño (como en Access).</li><li><b>Formularios</b> e <b>Informes</b>: presentan los datos para cargarlos o imprimirlos.</li><li><b>Archivo → Exportar</b>: genera el archivo que se entrega.</li></ol>'+
+  '<h3>Criterios</h3><table><tr><th>Escribí</th><th>Significa</th></tr>'+
+  [["Hernandarias","igual a Hernandarias (no distingue mayúsculas)"],[">10000","mayor que 10.000 (también &lt;, &gt;=, &lt;=, &lt;&gt;)"],["Entre 01/03/2027 Y 31/03/2027","dentro del rango (incluye los extremos)"],['Como "A*"',"empieza con A (* = cualquier texto, ? = un carácter)"],["Hernandarias O Santa Rita","cualquiera de los dos valores"],["Es Nulo / Es No Nulo","vacío / con datos"],["Sí / No","para campos Sí/No"],["[Ingrese la ciudad]","consulta de parámetros: pregunta el valor al ejecutar"]].map(r=>'<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td></tr>').join("")+'</table>'+
+  '<p class="muted">Criterios en la misma fila se cumplen todos a la vez (Y); la fila «o» agrega otra alternativa. Las fechas se escriben dd/mm/aaaa y los decimales con coma (1,1).</p>'+
+  '<h3>Campos calculados y funciones</h3><p>En una columna elegí «(expresión)» y escribí, por ejemplo, alias <code>Importe</code> y expresión <code>[Cantidad]*[Precio]</code>. Funciones: <code>Año([Fecha])</code>, <code>Mes([Fecha])</code>, <code>Día([Fecha])</code>, <code>Redondear([Precio]*1,1;0)</code>, <code>Hoy()</code>, <code>Mayús([Nombre])</code>, <code>SiInm([Stock]&lt;10;"Reponer";"OK")</code>. Si un campo está en dos tablas, escribilo <code>[CLIENTES].[Nombre]</code>.</p>'+
+  '<h3>Tipos de consulta</h3><table><tr><td><b>Selección</b></td><td>Muestra datos de una o varias tablas relacionadas.</td></tr><tr><td><b>Parámetros</b></td><td>Selección con un criterio entre corchetes que se pregunta al ejecutar.</td></tr><tr><td><b>Actualización</b></td><td>Cambia valores (fila «Actualizar a»). Exportá una copia de respaldo antes.</td></tr><tr><td><b>Eliminación</b></td><td>Borra los registros que cumplen los criterios.</td></tr><tr><td><b>Datos anexados</b></td><td>Copia registros a otra tabla (fila «Anexar a»).</td></tr><tr><td><b>Referencias cruzadas</b></td><td>Resume con encabezados de fila, de columna y un valor (Suma, Cuenta, Promedio, Máx, Mín).</td></tr></table>'+
+  '<h3>Equivalencias</h3><table><tr><th>Simulador</th><th>Access</th><th>LibreOffice Base</th></tr><tr><td>Vista Diseño de tabla</td><td>Crear → Diseño de tabla</td><td>Tablas → Crear tabla en vista Diseño</td></tr><tr><td>Relaciones</td><td>Herramientas de base de datos → Relaciones</td><td>Herramientas → Relaciones</td></tr><tr><td>Diseño de consulta</td><td>Crear → Diseño de consulta</td><td>Consultas → Crear consulta en vista Diseño</td></tr><tr><td>Formulario con subformulario</td><td>Asistente para formularios</td><td>Asistente de formularios</td></tr><tr><td>Informe agrupado</td><td>Asistente para informes</td><td>Asistente de informes</td></tr></table>'+
+  '<p class="muted">Limitaciones: es un simulador didáctico. No tiene macros ni módulos, las consultas de actualización y eliminación trabajan sobre una tabla y los datos viven en el navegador hasta que los exportás.</p></div>';}
+};
+function diagram(){if(!db.tablas.length)return '<p class="muted">Creá tablas para ver el diagrama.</p>';
+  const W=180,GX=60,GY=30,HH=26,RH=20,cols=Math.min(3,db.tablas.length);const pos={};let y=[];for(let i=0;i<cols;i++)y.push(12);
+  db.tablas.forEach((t,i)=>{const c=i%cols,h=HH+t.campos.length*RH+6;pos[t.nombre]={x:12+c*(W+GX),y:y[c],h,t};y[c]+=h+GY;});
+  const H=Math.max(...y),Wt=12+cols*(W+GX);let s='<svg viewBox="0 0 '+Wt+' '+H+'" width="'+Wt+'" height="'+H+'" role="img" aria-label="Diagrama de relaciones">';
+  db.relaciones.forEach(r=>{const a=pos[r.tablaA],b=pos[r.tablaB];if(!a||!b)return;const ia=a.t.campos.findIndex(f=>f.nombre===r.campoA),ib=b.t.campos.findIndex(f=>f.nombre===r.campoB);
+    const ya=a.y+HH+ia*RH+RH/2+2,yb=b.y+HH+ib*RH+RH/2+2;let xa,xb;if(a.x<b.x){xa=a.x+W;xb=b.x;}else if(a.x>b.x){xa=a.x;xb=b.x+W;}else{xa=a.x+W;xb=b.x+W;}
+    const mid=a.x===b.x?a.x+W+40:(xa+xb)/2;s+='<path class="ln" d="M'+xa+' '+ya+' C'+mid+' '+ya+' '+mid+' '+yb+' '+xb+' '+yb+'"/>';
+    s+='<text class="lbl" x="'+(xa+(xb>=xa?4:-12))+'" y="'+(ya-4)+'">1</text><text class="lbl" x="'+(xb+(xb>xa||a.x===b.x?-14:4))+'" y="'+(yb-4)+'">∞</text>';});
+  Object.values(pos).forEach(p=>{s+='<rect class="bx" x="'+p.x+'" y="'+p.y+'" width="'+W+'" height="'+p.h+'" rx="8"/><rect class="hd" x="'+p.x+'" y="'+p.y+'" width="'+W+'" height="'+HH+'" rx="8"/><text class="hdt" x="'+(p.x+10)+'" y="'+(p.y+18)+'">'+esc(p.t.nombre)+'</text>';
+    p.t.campos.forEach((f,i)=>{s+='<text x="'+(p.x+10)+'" y="'+(p.y+HH+i*RH+16)+'"'+(f.clave?' font-weight="700"':'')+'>'+(f.clave?"🔑 ":"")+esc(f.nombre)+'</text>';});});
+  return '<div class="diag">'+s+'</svg></div>';}
+function disenoView(v){const d=v.d;
+  let h='<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="tablas">← Tablas</button><h2 style="margin:0">'+(v.orig?esc(v.orig):"Nueva tabla")+' <span class="pill a">Vista Diseño</span></h2></div>'+
+  '<div class="field"><label>Nombre de la tabla</label><input type="text" data-chg="dis" data-k="nombre" value="'+esc(d.nombre)+'" placeholder="Por ejemplo, CLIENTES"></div>'+
+  '<div class="scroll"><table class="ds"><thead><tr><th>Clave</th><th>Nombre del campo</th><th>Tipo de datos</th><th>Requerido</th><th>Descripción</th><th></th></tr></thead><tbody>'+
+  d.campos.map((f,i)=>'<tr><td style="text-align:center"><input type="checkbox" title="Clave principal" data-chg="dis" data-i="'+i+'" data-k="clave"'+(f.clave?" checked":"")+'></td>'+
+    '<td><input type="text" data-chg="dis" data-i="'+i+'" data-k="nombre" value="'+esc(f.nombre)+'"></td>'+
+    '<td><select data-chg="dis" data-i="'+i+'" data-k="tipo">'+TIPOS.map(x=>opt(x,x,f.tipo)).join("")+'</select></td>'+
+    '<td style="text-align:center"><input type="checkbox" data-chg="dis" data-i="'+i+'" data-k="requerido"'+(f.requerido?" checked":"")+'></td>'+
+    '<td><input type="text" data-chg="dis" data-i="'+i+'" data-k="descripcion" value="'+esc(f.descripcion||"")+'"></td>'+
+    '<td><button class="btn ghost sm" data-act="disDel" data-i="'+i+'" title="Quitar campo">✕</button></td></tr>').join("")+
+  '</tbody></table></div><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="disAdd">+ Agregar campo</button><span class="spacer"></span><button class="btn primary sm" data-act="disSave">Guardar diseño</button></div>'+
+  '<p class="muted">Consejo: el identificador (Id…) suele ser Autonumeración y clave principal. Las claves externas que se relacionan con un Autonumeración deben ser de tipo Número.</p></div>';return h;}
+function qDesign(v){const q=v.q;let keys=[];q.tablas.forEach(tn=>{const t=T(tn);if(t)t.campos.forEach(f=>keys.push(t.nombre+"."+f.nombre));});
+  const tipo=q.tipo;const D=T(q.destino);
+  let h='<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="consultas">← Consultas</button><h2 style="margin:0">'+esc(q.nombre||"Nueva consulta")+' <span class="pill a">Vista Diseño</span></h2></div>'+
+  '<div class="pf"><div><label>Nombre de la consulta</label><input type="text" data-chg="q" data-k="nombre" value="'+esc(q.nombre)+'"></div>'+
+  '<div><label>Tipo de consulta</label><select data-chg="q" data-k="tipo">'+Object.keys(TIPOQ).map(k=>opt(k,TIPOQ[k],tipo)).join("")+'</select></div>'+
+  (tipo==="datosanexados"?'<div><label>Anexar a la tabla</label><select data-chg="q" data-k="destino">'+opt("","— elegir —",q.destino)+db.tablas.map(t=>opt(t.nombre,t.nombre,q.destino)).join("")+'</select></div>':"")+'</div>'+
+  '<label class="alabel">Tablas de la consulta</label><div class="row">'+db.tablas.map(t=>'<label class="chk" style="margin-right:10px"><input type="checkbox" data-chg="qt" data-t="'+esc(t.nombre)+'"'+(q.tablas.includes(t.nombre)?" checked":"")+'> '+esc(t.nombre)+'</label>').join("")+'</div>'+
+  (["actualizacion","eliminacion"].includes(tipo)?'<p class="muted">Las consultas de '+(tipo==="actualizacion"?"actualización":"eliminación")+' del simulador trabajan sobre una sola tabla.</p>':"")+
+  '<h3>Cuadrícula de diseño</h3><div class="scroll"><table class="qbe"><tbody>';
+  const cells=(lab,fn)=>'<tr><th>'+lab+'</th>'+q.columnas.map((c,i)=>'<td>'+fn(c,i)+'</td>').join("")+'<td class="add"></td></tr>';
+  h+='<tr><th>Campo</th>'+q.columnas.map((c,i)=>{const isE=!c.campo&&c.expr!=null&&c.modo==="expr"||(!c.campo&&c.expr);return '<td><select data-chg="qc" data-i="'+i+'" data-k="campo">'+opt("","— campo —",c.campo)+q.tablas.map(tn=>opt(tn+".*",tn+".*",c.campo)).join("")+keys.map(k=>opt(k,k,c.campo)).join("")+opt("__expr","(expresión)",isE?"__expr":c.campo)+'</select>'+
+    (isE?'<input type="text" placeholder="Alias (ej.: Importe)" data-chg="qc" data-i="'+i+'" data-k="alias" value="'+esc(c.alias||"")+'" style="margin-top:4px"><input type="text" placeholder="Expresión (ej.: [Cantidad]*[Precio])" data-chg="qc" data-i="'+i+'" data-k="expr" value="'+esc(c.expr||"")+'" style="margin-top:4px">':"")+'</td>';}).join("")+'<td class="add"><button class="btn ghost sm" data-act="qAddCol" title="Agregar columna">+</button></td></tr>';
+  if(!["actualizacion","eliminacion"].includes(tipo))h+=cells("Orden",(c,i)=>'<select data-chg="qc" data-i="'+i+'" data-k="orden">'+opt("","(sin ordenar)",c.orden)+opt("Asc","Ascendente",c.orden)+opt("Desc","Descendente",c.orden)+'</select>');
+  if(tipo==="seleccion")h+=cells("Mostrar",(c,i)=>'<input type="checkbox" data-chg="qc" data-i="'+i+'" data-k="mostrar"'+(c.mostrar!==false?" checked":"")+'>');
+  if(tipo==="actualizacion")h+=cells("Actualizar a",(c,i)=>'<input type="text" placeholder="ej.: [Precio]*1,1" data-chg="qc" data-i="'+i+'" data-k="actualizarA" value="'+esc(c.actualizarA||"")+'">');
+  if(tipo==="datosanexados")h+=cells("Anexar a",(c,i)=>'<select data-chg="qc" data-i="'+i+'" data-k="anexarA">'+opt("","—",c.anexarA)+(D?D.campos.map(f=>opt(f.nombre,f.nombre,c.anexarA)).join(""):"")+'</select>');
+  if(tipo==="refcruzadas"){h+=cells("Ref. cruzadas",(c,i)=>'<select data-chg="qc" data-i="'+i+'" data-k="rol">'+opt("","(no se muestra)",c.rol)+opt("fila","Encabezado de fila",c.rol)+opt("columna","Encabezado de columna",c.rol)+opt("valor","Valor",c.rol)+'</select>');
+    h+=cells("Total",(c,i)=>c.rol==="valor"?'<select data-chg="qc" data-i="'+i+'" data-k="funcion">'+FUNCS.map(x=>opt(x,x,c.funcion||"Suma")).join("")+'</select>':'<span class="muted">Agrupar por</span>');}
+  h+=cells("Criterios",(c,i)=>'<input type="text" data-chg="qc" data-i="'+i+'" data-k="criterio" value="'+esc(c.criterio||"")+'">');
+  h+=cells("o",(c,i)=>'<input type="text" data-chg="qc" data-i="'+i+'" data-k="o" value="'+esc(c.o||"")+'">');
+  h+='<tr><th></th>'+q.columnas.map((c,i)=>'<td><button class="btn ghost sm" data-act="qDelCol" data-i="'+i+'">Quitar columna</button></td>').join("")+'<td class="add"></td></tr></tbody></table></div>';
+  const act=!["seleccion","refcruzadas"].includes(tipo);
+  h+='<div class="row" style="margin-top:12px"><button class="btn '+(act?"warn":"primary")+' sm" data-act="qRun">'+(act?"! Ejecutar":"▶ Ejecutar")+'</button><button class="btn ghost sm" data-act="qSave">Guardar consulta</button><button class="btn link sm" data-act="qSQL">Vista SQL</button>'+
+    (act?'<label class="chk"><input type="checkbox" data-chg="qbk"'+(v.backup!==false?" checked":"")+'> Descargar copia de respaldo antes de ejecutar</label>':"")+'</div>';
+  if(v.sql)h+='<div class="sql">'+esc(v.sql)+'</div><p class="muted">Vista SQL aproximada, solo de lectura. Sirve para comparar con la vista SQL de Access.</p>';
+  if(v.res)h+='<h3>Resultado</h3>'+resultTable(v.res);
+  if(v.msg)h+='<div class="note">'+esc(v.msg)+'</div>';
+  return h+'</div>';}
+function formView(v){const fm=db.formularios.find(f=>f.nombre===v.nombre);const t=fm&&T(fm.tabla);if(!t)throw uerr("La tabla del formulario ya no existe.");
+  const n=t.filas.length;if(v.idx>=n)v.idx=Math.max(0,n-1);const row=t.filas[v.idx];const nuevo=v.nuevo||!n;
+  let h='<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="formularios">← Formularios</button><h2 style="margin:0">'+esc(fm.nombre)+' <span class="pill s">Vista Formulario</span></h2></div>';
+  h+='<div class="recnav"><button class="btn ghost sm" data-act="fNav" data-to="first" title="Primer registro">⏮</button><button class="btn ghost sm" data-act="fNav" data-to="prev" title="Anterior">◀</button><span class="muted">'+(nuevo?"Registro nuevo":"Registro "+(v.idx+1)+" de "+n)+'</span><button class="btn ghost sm" data-act="fNav" data-to="next" title="Siguiente">▶</button><button class="btn ghost sm" data-act="fNav" data-to="last" title="Último registro">⏭</button><span class="spacer"></span><button class="btn ghost sm" data-act="fNew">+ Nuevo</button>'+(nuevo?"":'<button class="btn ghost sm" data-act="fDel">Eliminar registro</button>')+'</div>';
+  h+='<div class="frm" id="fbox">'+t.campos.map(f=>'<div><label>'+(f.clave?"🔑 ":"")+esc(f.nombre)+'</label>'+(nuevo?cellInput(f,null,'data-new="'+esc(f.nombre)+'"'):cellInput(f,row[f.nombre],'data-chg="cell" data-t="'+esc(t.nombre)+'" data-ri="'+v.idx+'" data-f="'+esc(f.nombre)+'"'))+'</div>').join("")+'</div>';
+  if(nuevo)h+='<div class="row"><button class="btn primary sm" data-act="fAdd">Guardar registro</button>'+(n?'<button class="btn ghost sm" data-act="fCancel">Cancelar</button>':"")+'</div>';
+  else h+='<p class="muted">Los cambios se guardan al salir de cada campo.</p>';
+  if(fm.sub&&!nuevo){const r=db.relaciones.find(r=>r.tablaA===t.nombre&&r.tablaB===fm.sub);const C=T(fm.sub);
+    if(r&&C){const fx={};fx[r.campoB]=row[r.campoA];h+='<h3>Subformulario: '+esc(C.nombre)+'</h3>'+datasheet(C,{filter:x=>eqKey(x[r.campoB],row[r.campoA]),fixed:fx,box:"subnuevo"});}
+    else h+='<div class="note">No hay una relación entre '+esc(t.nombre)+' y '+esc(fm.sub)+'; el subformulario no puede mostrarse.</div>';}
+  return h+'</div>';}
+function srcCols(origen){if(!origen)return [];const [tp,...rest]=String(origen).split(":");const nm=rest.join(":");
+  if(tp==="tabla"){const t=T(nm);return t?t.campos.map(f=>f.nombre):[];}const q=Q(nm);return q?queryHeaders(q):[];}
+function repData(r){if(r.origen.tipo==="tabla"){const t=T(r.origen.nombre);if(!t)throw uerr("La tabla de origen ya no existe.");
+    return {cols:t.campos.map(f=>({nombre:f.nombre,tipo:f.tipo})),filas:t.filas.map(x=>t.campos.map(f=>x[f.nombre]))};}
+  const q=Q(r.origen.nombre);if(!q)throw uerr("La consulta de origen ya no existe.");return runSelect(q);}
+function repView(v){const r=db.informes.find(x=>x.nombre===v.nombre);if(!r)throw uerr("El informe ya no existe.");const data=v.data;
+  const ix=n=>data.cols.findIndex(c=>c.nombre===n);const show=r.campos.filter(c=>ix(c)>=0&&c!==r.agrupar);const sums=r.sumar.filter(c=>ix(c)>=0);
+  const tipo=c=>data.cols[ix(c)].tipo;const total=(rows,c)=>agg("Suma",rows.map(f=>f[ix(c)]));
+  const thead='<tr>'+show.map(c=>'<th'+(sums.includes(c)?' class="num"':'')+'>'+esc(c)+'</th>').join("")+'</tr>';
+  const body=rows=>rows.map(f=>'<tr>'+show.map(c=>{const val=f[ix(c)];return '<td'+(typeof val==="number"?' class="num"':'')+'>'+esc(fmt(val,tipo(c)))+'</td>';}).join("")+'</tr>').join("");
+  const stRow=(rows,lab)=>'<tr class="st">'+show.map((c,i)=>'<td'+(sums.includes(c)?' class="num"':'')+'>'+(sums.includes(c)?esc(fmt(total(rows,c),tipo(c))):(i===0?esc(lab):""))+'</td>').join("")+'</tr>';
+  let rep='<div class="report" id="printArea"><h2>'+esc(r.nombre)+'</h2><div class="sub">'+esc(db.nombre)+' · Origen: '+esc(r.origen.nombre)+' · Emitido el '+esc(fmt(evalExpr({n:"fn",name:"hoy",args:[]},{}),""))+'</div>';
+  if(r.agrupar&&ix(r.agrupar)>=0){const gi=ix(r.agrupar);const groups=new Map();data.filas.forEach(f=>{const k=JSON.stringify(f[gi]);if(!groups.has(k))groups.set(k,{v:f[gi],rows:[]});groups.get(k).rows.push(f);});
+    [...groups.values()].sort((a,b)=>sortCmp(a.v,b.v)).forEach(g=>{rep+='<h4>'+esc(r.agrupar)+': '+esc(fmt(g.v,tipo(r.agrupar))||"(vacío)")+'</h4><table><thead>'+thead+'</thead><tbody>'+body(g.rows)+(sums.length?stRow(g.rows,"Subtotal ("+g.rows.length+")"):"")+'</tbody></table>';});}
+  else rep+='<table><thead>'+thead+'</thead><tbody>'+body(data.filas)+'</tbody></table>';
+  rep+='<div class="tg">Total general: '+data.filas.length+' registro(s)'+sums.map(c=>' · '+esc(c)+': '+esc(fmt(total(data.filas,c),tipo(c)))).join("")+'</div></div>';
+  return '<div class="panel"><div class="bar"><button class="back" data-act="tab" data-k="informes">← Informes</button><h2 style="margin:0">'+esc(r.nombre)+' <span class="pill r">Vista previa</span></h2><span class="spacer"></span><button class="btn primary sm" data-act="print">Imprimir o guardar en PDF</button></div><p class="muted">Para obtener el PDF elegí «Guardar como PDF» en la ventana de impresión.</p>'+rep+'</div>';}
+
+/* ---------- acciones ---------- */
+function newCol(){return {campo:"",expr:"",alias:"",mostrar:true,orden:"",criterio:"",o:""};}
+function saveDesign(v){const d=v.d;const nombre=validName(d.nombre,"la tabla");
+  if(!d.campos.length)throw uerr("La tabla necesita al menos un campo.");const seen=new Set();
+  d.campos.forEach(f=>{f.nombre=validName(f.nombre,"cada campo");const k=f.nombre.toLowerCase();if(seen.has(k))throw uerr("El campo «"+f.nombre+"» está repetido.");seen.add(k);});
+  if(d.campos.filter(f=>f.tipo==="Autonumeración").length>1)throw uerr("Una tabla solo puede tener un campo Autonumeración.");
+  const other=T(nombre);if(other&&(!v.orig||other.nombre!==v.orig))throw uerr("Ya existe una tabla llamada "+nombre+".");
+  return withSnapshot(()=>{let lost=0;
+    if(!v.orig){db.tablas.push({nombre,campos:d.campos.map(cleanF),filas:[]});return "Tabla "+nombre+" creada. Ahora podés abrirla y cargar datos.";}
+    const t=T(v.orig);const removed=t.campos.filter(f=>!d.campos.some(n=>n._orig===f.nombre));
+    removed.forEach(f=>{if(db.relaciones.some(r=>(r.tablaA===t.nombre&&r.campoA===f.nombre)||(r.tablaB===t.nombre&&r.campoB===f.nombre)))throw uerr("No se puede quitar el campo "+f.nombre+" porque participa en una relación. Eliminá antes la relación.");});
+    const filas=t.filas.map(r=>{const nr={};d.campos.forEach(nf=>{const of=nf._orig?F(t,nf._orig):null;let val=of?r[of.nombre]:null;
+      if(of&&of.tipo!==nf.tipo&&val!=null){try{val=parseVal(nf,typeof val==="number"&&!NUMT.includes(nf.tipo)?String(val):val);}catch(e){val=null;lost++;}}
+      if(nf.tipo==="Sí/No")val=toBool(val);nr[nf.nombre]=val;});return nr;});
+    const auto=d.campos.find(f=>f.tipo==="Autonumeración");if(auto){let m=filas.reduce((a,r)=>Math.max(a,num(r[auto.nombre])||0),0);filas.forEach(r=>{if(r[auto.nombre]==null)r[auto.nombre]=++m;});}
+    d.campos.forEach(nf=>{if(nf._orig&&nf._orig!==nf.nombre)renameField(t.nombre,nf._orig,nf.nombre);});
+    t.campos=d.campos.map(cleanF);t.filas=filas;
+    const pk=pkFields(t);if(pk.length){const ks=new Set();filas.forEach(r=>{const k=pk.map(f=>String(r[f.nombre]).toLowerCase()).join("¦");if(pk.some(f=>r[f.nombre]==null)||ks.has(k))throw uerr("No se puede usar esa clave principal: hay registros vacíos o repetidos en "+pk.map(f=>f.nombre).join(", ")+".");ks.add(k);});}
+    if(nombre!==t.nombre)renameTable(t.nombre,nombre);
+    return "Diseño guardado."+(lost?" "+lost+" valor(es) no se pudieron convertir al nuevo tipo y quedaron vacíos.":"");});}
+function cleanF(f){const o={nombre:f.nombre,tipo:f.tipo};if(f.clave)o.clave=true;if(f.requerido)o.requerido=true;if(f.descripcion)o.descripcion=f.descripcion;return o;}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
+function renameInText(s,re,to){return typeof s==="string"?s.replace(re,to):s;}
+function renameField(tn,old,nu){db.relaciones.forEach(r=>{if(r.tablaA===tn&&r.campoA===old)r.campoA=nu;if(r.tablaB===tn&&r.campoB===old)r.campoB=nu;});
+  const re1=new RegExp("\\["+reEsc(old)+"\\]","gi");
+  db.consultas.forEach(q=>{if(!q.tablas.includes(tn))return;q.columnas.forEach(c=>{if(c.campo&&c.campo.toLowerCase()===(tn+"."+old).toLowerCase())c.campo=tn+"."+nu;
+    ["expr","criterio","o","actualizarA"].forEach(k=>c[k]=renameInText(c[k],re1,"["+nu+"]"));});if(q.destino===tn)q.columnas.forEach(c=>{if(c.anexarA===old)c.anexarA=nu;});});
+  db.informes.forEach(r=>{if(r.origen.tipo==="tabla"&&r.origen.nombre===tn){if(r.agrupar===old)r.agrupar=nu;r.campos=r.campos.map(c=>c===old?nu:c);r.sumar=r.sumar.map(c=>c===old?nu:c);}});}
+function renameTable(old,nu){const t=T(old);t.nombre=nu;db.relaciones.forEach(r=>{if(r.tablaA===old)r.tablaA=nu;if(r.tablaB===old)r.tablaB=nu;});
+  db.consultas.forEach(q=>{q.tablas=q.tablas.map(x=>x===old?nu:x);if(q.destino===old)q.destino=nu;q.columnas.forEach(c=>{if(c.campo&&c.campo.startsWith(old+"."))c.campo=nu+c.campo.slice(old.length);});});
+  db.formularios.forEach(f=>{if(f.tabla===old)f.tabla=nu;if(f.sub===old)f.sub=nu;});db.informes.forEach(r=>{if(r.origen.tipo==="tabla"&&r.origen.nombre===old)r.origen.nombre=nu;});}
+function addRelation(d){const A=T(d.tablaA),B=T(d.tablaB);if(!A||!B)throw uerr("Elegí las dos tablas.");if(A===B)throw uerr("Elegí dos tablas distintas.");
+  const fa=F(A,d.campoA),fb=F(B,d.campoB);if(!fa||!fb)throw uerr("Elegí el campo de cada tabla.");
+  const pk=pkFields(A);if(pk.length!==1||pk[0]!==fa)throw uerr("El campo "+fa.nombre+" debe ser la única clave principal de "+A.nombre+" (lado uno de la relación).");
+  const g=x=>NUMT.includes(x)?"n":x;if(g(fa.tipo)!==g(fb.tipo))throw uerr("Los tipos no coinciden: "+fa.nombre+" es "+fa.tipo+" y "+fb.nombre+" es "+fb.tipo+". Si la clave es Autonumeración, la clave externa debe ser Número.");
+  if(fb.tipo==="Autonumeración")throw uerr("La clave externa ("+fb.nombre+") no puede ser Autonumeración: cambiala a Número.");
+  if(db.relaciones.some(r=>r.tablaA===A.nombre&&r.tablaB===B.nombre&&r.campoA===fa.nombre&&r.campoB===fb.nombre))throw uerr("Esa relación ya existe.");
+  if(d.integridad){const bad=B.filas.filter(x=>x[fb.nombre]!=null&&x[fb.nombre]!==""&&!A.filas.some(y=>eqKey(y[fa.nombre],x[fb.nombre]))).length;
+    if(bad)throw uerr("No se puede exigir integridad referencial: "+bad+" registro(s) de "+B.nombre+" tienen un "+fb.nombre+" que no existe en "+A.nombre+".");}
+  db.relaciones.push({tablaA:A.nombre,campoA:fa.nombre,tablaB:B.nombre,campoB:fb.nombre,integridad:!!d.integridad,cascadaAct:!!d.cascadaAct&&!!d.integridad,cascadaElim:!!d.cascadaElim&&!!d.integridad});save();}
+function collect(boxId){const box=document.getElementById(boxId);const data={};box.querySelectorAll("[data-new]").forEach(el=>{data[el.dataset.new]=el.type==="checkbox"?el.checked:el.value;});return data;}
+function typed(t,data){const o={};Object.keys(data).forEach(k=>{const f=F(t,k);if(f)o[f.nombre]=f.tipo==="Autonumeración"&&(data[k]===""||data[k]==null||data[k]==="(nuevo)")?null:parseVal(f,data[k]);});return o;}
+function confirmBackup(v){return m=>{if(!window.confirm(m))return false;if(v&&v.backup!==false)exportDb("_respaldo");return true;};}
+function runQuery(q,v){if(q.tipo==="seleccion")return {res:runSelect(q)};if(q.tipo==="refcruzadas")return {res:runCrosstab(q)};
+  const msg=runAction(q,confirmBackup(v||{backup:true}));return {msg:msg||"Acción cancelada. No se modificó ningún registro."};}
+let lastRes=null;
+const ACT={
+  tab:d=>go(d.k),
+  sample:()=>{if((db.tablas.length)&&!window.confirm("Se reemplazará la base actual por la base de ejemplo. ¿Continuar?"))return;db=ejemplo();save();go("tablas");toast("Base de ejemplo cargada.");},
+  newDb:()=>{if(!window.confirm("Se borrará la base actual de este dispositivo. ¿La exportaste? ¿Continuar?"))return;db=emptyDb();save();go("tablas");},
+  newTable:()=>go("tablas",{k:"diseno",orig:null,d:{nombre:"",campos:[{nombre:"Id",tipo:"Autonumeración",clave:true}]}}),
+  diseno:d=>{const t=T(d.t);go("tablas",{k:"diseno",orig:t.nombre,d:{nombre:t.nombre,campos:t.campos.map(f=>Object.assign({_orig:f.nombre},clone(f)))}});},
+  datos:d=>go("tablas",{k:"datos",t:d.t}),
+  delTable:d=>{const t=T(d.t);if(db.relaciones.some(r=>r.tablaA===t.nombre||r.tablaB===t.nombre))throw uerr("La tabla "+t.nombre+" participa en relaciones. Eliminá antes esas relaciones.");
+    if(!window.confirm("¿Eliminar la tabla "+t.nombre+" con sus "+t.filas.length+" registros?"))return;db.tablas.splice(db.tablas.indexOf(t),1);save();render();},
+  disAdd:()=>{st.view.d.campos.push({nombre:"",tipo:"Texto corto"});render();},
+  disDel:d=>{st.view.d.campos.splice(+d.i,1);render();},
+  disSave:()=>{const m=saveDesign(st.view);const n=st.view.d.nombre.trim();toast(m);go("tablas",{k:"datos",t:n});},
+  delRow:d=>{const t=T(d.t);const row=t.filas[+d.ri];if(!window.confirm("¿Eliminar este registro?"))return;withSnapshot(()=>deleteRow(t,row));render();toast("Registro eliminado.");},
+  addRow:d=>{const t=T(d.t);const fixed=JSON.parse(d.fixed||"{}");withSnapshot(()=>insertRow(t,Object.assign(typed(t,collect(d.box)),fixed)));render();toast("Registro agregado.");},
+  addRel:()=>{addRelation(st.view.d);st.view=null;render();toast("Relación creada.");},
+  delRel:d=>{if(!window.confirm("¿Eliminar esta relación?"))return;db.relaciones.splice(+d.i,1);save();render();},
+  newQ:()=>go("consultas",{k:"qdis",orig:null,q:{nombre:"",tipo:"seleccion",tablas:db.tablas[0]?[db.tablas[0].nombre]:[],columnas:[newCol(),newCol(),newCol()],destino:""}}),
+  openQ:d=>{const q=db.consultas[+d.i];go("consultas",{k:"qdis",orig:q.nombre,q:clone(q)});},
+  runQ:d=>{const q=db.consultas[+d.i];const r=runQuery(q);if(r.res){lastRes=r.res;go("consultas",{k:"qres",titulo:q.nombre,res:r.res});}else toast(r.msg);},
+  delQ:d=>{const q=db.consultas[+d.i];if(db.informes.some(r=>r.origen.tipo==="consulta"&&r.origen.nombre===q.nombre))throw uerr("Un informe usa esta consulta. Eliminá antes el informe.");
+    if(!window.confirm("¿Eliminar la consulta "+q.nombre+"?"))return;db.consultas.splice(+d.i,1);save();render();},
+  qAddCol:()=>{st.view.q.columnas.push(newCol());render();},
+  qDelCol:d=>{st.view.q.columnas.splice(+d.i,1);render();},
+  qRun:()=>{const v=st.view;v.sql=null;v.msg=null;v.res=null;const r=runQuery(v.q,v);if(r.res){v.res=r.res;lastRes=r.res;}else v.msg=r.msg;render();},
+  qSQL:()=>{st.view.sql=st.view.sql?null:toSQL(st.view.q);render();},
+  qSave:()=>{const v=st.view;const n=validName(v.q.nombre,"la consulta");const ex=Q(n);if(ex&&ex.nombre!==v.orig)throw uerr("Ya existe una consulta llamada "+n+".");
+    const q=clone(v.q);q.nombre=n;q.columnas.forEach(c=>{delete c.modo;});
+    if(v.orig){const i=db.consultas.findIndex(x=>x.nombre===v.orig);db.consultas[i]=q;if(v.orig!==n)db.informes.forEach(r=>{if(r.origen.tipo==="consulta"&&r.origen.nombre===v.orig)r.origen.nombre=n;});}else db.consultas.push(q);
+    v.orig=n;save();render();toast("Consulta guardada.");},
+  csv:()=>{if(lastRes)download("resultado.csv",csv(lastRes),"text/csv");},
+  newForm:()=>go("formularios",{k:"fnew",d:{nombre:"",tabla:"",sub:""}}),
+  saveForm:()=>{const d=st.view.d;const n=validName(d.nombre,"el formulario");if(!T(d.tabla))throw uerr("Elegí la tabla principal.");if(db.formularios.some(f=>f.nombre.toLowerCase()===n.toLowerCase()))throw uerr("Ya existe un formulario con ese nombre.");
+    db.formularios.push({nombre:n,tabla:d.tabla,sub:d.sub||""});save();go("formularios",{k:"form",nombre:n,idx:0});},
+  openForm:d=>go("formularios",{k:"form",nombre:db.formularios[+d.i].nombre,idx:0}),
+  delForm:d=>{if(!window.confirm("¿Eliminar el formulario? Los datos no se borran."))return;db.formularios.splice(+d.i,1);save();render();},
+  fNav:d=>{const v=st.view;const t=T(db.formularios.find(f=>f.nombre===v.nombre).tabla);const n=t.filas.length;v.nuevo=false;
+    v.idx={first:0,prev:Math.max(0,v.idx-1),next:Math.min(n-1,v.idx+1),last:n-1}[d.to];render();},
+  fNew:()=>{st.view.nuevo=true;render();},
+  fCancel:()=>{st.view.nuevo=false;render();},
+  fAdd:()=>{const v=st.view;const t=T(db.formularios.find(f=>f.nombre===v.nombre).tabla);withSnapshot(()=>insertRow(t,typed(t,collect("fbox"))));v.nuevo=false;v.idx=t.filas.length-1;render();toast("Registro guardado.");},
+  fDel:()=>{const v=st.view;const t=T(db.formularios.find(f=>f.nombre===v.nombre).tabla);if(!window.confirm("¿Eliminar este registro?"))return;withSnapshot(()=>deleteRow(t,t.filas[v.idx]));render();toast("Registro eliminado.");},
+  newRep:()=>go("informes",{k:"rnew",d:{nombre:"",origen:"",agrupar:"",campos:[],sumar:[]}}),
+  saveRep:()=>{const d=st.view.d;const n=validName(d.nombre,"el informe");if(!d.origen)throw uerr("Elegí el origen de los datos.");if(!d.campos.length)throw uerr("Marcá al menos un campo para mostrar.");
+    if(db.informes.some(r=>r.nombre.toLowerCase()===n.toLowerCase()))throw uerr("Ya existe un informe con ese nombre.");
+    const [tp,...rest]=d.origen.split(":");db.informes.push({nombre:n,origen:{tipo:tp,nombre:rest.join(":")},agrupar:d.agrupar,campos:d.campos,sumar:d.sumar});save();go("informes");toast("Informe creado.");},
+  openRep:d=>{const r=db.informes[+d.i];const data=repData(r);go("informes",{k:"rep",nombre:r.nombre,data});},
+  delRep:d=>{if(!window.confirm("¿Eliminar el informe?"))return;db.informes.splice(+d.i,1);save();render();},
+  print:()=>window.print(),
+  export:()=>{exportDb();toast("Base exportada. Buscala en Descargas.");}
+};
+const CHG={
+  cell:(d,el)=>{const t=T(d.t);const row=t.filas[+d.ri];const f=F(t,d.f);const nd=Object.assign({},row);nd[f.nombre]=parseVal(f,el.type==="checkbox"?el.checked:el.value);
+    try{withSnapshot(()=>updateRow(t,row,nd));toast("Guardado.");}catch(e){render();throw e;}},
+  rel:(d,el)=>{const dd=st.view.d;dd[d.k]=el.type==="checkbox"?el.checked:el.value;if(d.k==="tablaA"){const t=T(el.value);const pk=t?pkFields(t):[];dd.campoA=pk.length===1?pk[0].nombre:"";}
+    if(d.k==="tablaB"){dd.campoB="";const t=T(el.value);if(t&&dd.campoA&&F(t,dd.campoA))dd.campoB=F(t,dd.campoA).nombre;}if(el.tagName==="SELECT")render();},
+  dis:(d,el)=>{const v=st.view.d;if(d.i==null){v[d.k]=el.value;return;}const f=v.campos[+d.i];f[d.k]=el.type==="checkbox"?el.checked:el.value;},
+  q:(d,el)=>{st.view.q[d.k]=el.value;if(el.tagName==="SELECT"){st.view.res=null;render();}},
+  qt:(d,el)=>{const q=st.view.q;if(el.checked){if(!q.tablas.includes(d.t))q.tablas.push(d.t);}else{q.tablas=q.tablas.filter(x=>x!==d.t);q.columnas.forEach(c=>{if(c.campo&&(c.campo.startsWith(d.t+".")))c.campo="";});}render();},
+  qc:(d,el)=>{const c=st.view.q.columnas[+d.i];if(d.k==="campo"){if(el.value==="__expr"){c.campo="";c.modo="expr";c.expr=c.expr||"";}else{c.campo=el.value;c.modo="";c.expr="";c.alias="";}render();return;}
+    c[d.k]=el.type==="checkbox"?el.checked:el.value;if(el.tagName==="SELECT")render();},
+  qbk:(d,el)=>{st.view.backup=el.checked;},
+  fnew:(d,el)=>{st.view.d[d.k]=el.value;if(el.tagName==="SELECT"){if(d.k==="tabla")st.view.d.sub="";render();}},
+  rnew:(d,el)=>{const dd=st.view.d;if(d.k==="campos"||d.k==="sumar"){const a=dd[d.k];if(el.checked){if(!a.includes(d.c))a.push(d.c);}else dd[d.k]=a.filter(x=>x!==d.c);return;}
+    dd[d.k]=el.value;if(d.k==="origen"){dd.agrupar="";dd.campos=srcCols(el.value).slice();dd.sumar=[];}if(el.tagName==="SELECT")render();},
+  dbname:(d,el)=>{db.nombre=el.value.trim()||"MiBase";save();$("#dbName").textContent="Base: "+db.nombre;},
+  import:(d,el)=>{const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importDb(r.result);go("tablas");toast("Base importada.");}catch(e){toast(e.message,true);}};r.readAsText(f);}
+};
+function handle(map,attr,e){const el=e.target.closest("["+attr+"]");if(!el)return;const fn=map[el.getAttribute(attr)];if(!fn)return;
+  try{fn(el.dataset,el);}catch(err){if(err&&err.user)toast(err.message,true);else{toast("Error inesperado: "+(err&&err.message),true);if(window.console)console.error(err);}}}
+document.addEventListener("click",e=>handle(ACT,"data-act",e));
+document.addEventListener("change",e=>handle(CHG,"data-chg",e));
+(function(){const btn=$("#themeBtn");let saved=null;try{saved=localStorage.getItem("ia_tema");}catch(e){}
+  const isDark=t=>t?t==="dark":(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+  function apply(t){if(t)document.documentElement.setAttribute("data-theme",t);btn.textContent=isDark(t)?"☀️":"🌙";}
+  apply(saved);btn.onclick=()=>{const next=isDark(document.documentElement.getAttribute("data-theme"))?"light":"dark";try{localStorage.setItem("ia_tema",next);}catch(e){}apply(next);};})();
+render();
+</script>
+</body>
+</html>
